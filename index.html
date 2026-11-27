@@ -98,9 +98,8 @@ code{overflow-wrap:anywhere}
               <option value="tall">Hoch 5×9</option>
               <option value="tall4">Hoch schmal 4×9</option>
               <option value="sans4">Hoch schlank 4×9 (serifenlos)</option>
-              <option value="kmp">Kompakt 3×5 (mit Kleinbuchstaben)</option>
+              <option value="kmp">Kompakt 3×5 (ein- oder zweizeilig mit Enter)</option>
               <option value="slim">Schmal 3×7 (Großbuchstaben)</option>
-              <option value="mini">Mini 3×5 (Großbuchstaben, zweizeilig mit Enter)</option>
             </select>
           </label>
           <label>Ausrichtung (wenn ≤ 44 px)
@@ -390,7 +389,6 @@ const FONTS={
   sans4:{h:10,g:S49,yo:1,sp:2,fb:TALL},
   kmp:{h:6,g:KMP,yo:3,sp:2},
   slim:{h:7,g:SLIM,yo:2,sp:2,upper:true},
-  mini:{h:5,g:M35,yo:3,sp:2,upper:true}
 };
 
 // ---------- Bitmap ----------
@@ -427,10 +425,10 @@ function pad(b,align){
   for(let y=0;y<H;y++)for(let x=0;x<b.w;x++)o.set(x+ox,y,b.get(x,y));return o;
 }
 function textBmp(s){
-  if(s.font==='mini'){
+  if(s.font==='kmp'&&s.text.includes('\n')){
+    // zweizeilig: Zeile 1 in den Zeilen 0–4 (Unterlänge in Zeile 5), Zeile 2 in 6–10 (Unterlänge entfällt)
     const lines=s.text.split('\n').slice(0,2);
-    if(lines.length===1)return pad(renderLine(lines[0],'mini',s,3+s.voff,5),s.align);
-    const l1=renderLine(lines[0],'mini',s,0,5),l2=renderLine(lines[1],'mini',s,6,5);
+    const l1=renderLine(lines[0],'kmp',s,0,6),l2=renderLine(lines[1],'kmp',s,6,5);
     const w=Math.max(l1.w,l2.w,s.align==='none'?0:44);const o=new Bmp(w);
     for(const [l] of [[l1],[l2]]){const ox=s.align==='center'?Math.floor((w-l.w)/2):0;for(let y=0;y<H;y++)for(let x=0;x<l.w;x++)if(l.get(x,y))o.set(x+ox,y,1)}
     return o.w?o:new Bmp(8);
@@ -441,7 +439,7 @@ function textBmp(s){
 
 // ---------- State ----------
 // ältere Projekte: Systemschrift/5×7 fett umstellen, Vertikalversatz neu als relative Verschiebung
-const migrate=x=>{if(x.font==='c57b'){x.font='c57';x.bold=true}if(!FONTS[x.font])x.font='c57';if(x.v!==2){x.voff=0;x.v=2}return x};
+const migrate=x=>{if(x.font==='c57b'){x.font='c57';x.bold=true}if(x.font==='mini')x.font='kmp';if(!FONTS[x.font])x.font='c57';if(x.v!==2){x.voff=0;x.v=2}return x};
 const defSlot=i=>({enabled:i===0,type:'text',text:i===0?'Hallo ♥':'',font:'c57',align:'center',spacing:1,voff:0,prop:true,v:2,
   bold:false,pixels:new Bmp(44).toRows(),mode:4,speed:4,flash:false,marquee:false});
 let slots=[...Array(8)].map((_,i)=>defSlot(i));let cur=0;
