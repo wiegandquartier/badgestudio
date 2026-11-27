@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badge Studio 11×44</title>
+<style>
+/* VOICE: Werkbank – ruhig, technisch, präzise
+   IDEA: das Badge selbst als Gerät oben, darunter die Werkbank
+   PICTURE: leuchtende LED-Matrix im schwarzen Gehäuse (Live-Vorschau)
+   COLOUR/TYPE: Graphit, LED-Rot als einziger Akzent; System-Grotesk
+   LAYOUT: Gerät oben, Slot-Leiste, zweispaltig Inhalt | Einstellungen */
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#121214);--panel:light-dark(#fff,#1c1c20);--ink:light-dark(#17171a,#ecebe8);--mute:light-dark(#6b6a70,#9a99a0);--line:light-dark(#d8d6d1,#2e2e34);--led:#ff3b2f;--ledoff:#2a0d0b;--acc:#ff3b2f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:20px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:26px;line-height:1.1;margin:0;font-weight:650}
+h1 small{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:4px}
+.wrap{padding:16px max(4vw,16px) 40px;max-width:1300px;margin:0 auto}
+.device{background:linear-gradient(#1a1a1d,#0b0b0c);border-radius:22px;padding:22px;box-shadow:0 18px 40px #0005,inset 0 1px 0 #ffffff1a;margin:12px 0 18px}
+.device canvas{width:100%;display:block;aspect-ratio:44/11;image-rendering:pixelated}
+.devbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;color:#aaa;font-size:13px}
+button,select,input[type=text],input[type=number]{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:40px}
+button{cursor:pointer}button:hover{border-color:var(--mute)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.slots{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.slot{flex:none;min-width:86px;text-align:left;padding:6px 10px;line-height:1.2}
+.slot b{display:block;font-size:13px}.slot span{font-size:12px;color:var(--mute)}
+.slot.on span{color:inherit;opacity:.7}
+.slot.off{opacity:.45}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:15px;margin:0 0 12px;font-weight:650}
+label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+label.ck{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+textarea{font:16px/1.4 ui-monospace,Menlo,monospace;width:100%;min-height:70px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;resize:vertical}
+.ed{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#0b0b0c;margin:10px 0;touch-action:none}
+.ed canvas{display:block;cursor:crosshair}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px}
+.icons button{min-width:40px;padding:6px 8px}
+#status{font-size:13px;color:#ddd}
+#status.err{color:#ff8a80}
+.meter{font-variant-numeric:tabular-nums}
+details{margin-top:12px;font-size:14px}details p{margin:6px 0;color:var(--mute)}
+code{overflow-wrap:anywhere}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Badge Studio <small>Für LED-Badges 11×44 (LSLED / B1144) · Bluetooth &amp; USB</small></h1>
+  <div class="row">
+    <button id="btSend" class="pri">Per Bluetooth senden</button>
+    <button id="usbSend">Per USB senden</button>
+  </div>
+</header>
+<div class="wrap">
+  <div class="device">
+    <canvas id="prev" width="880" height="220" aria-label="Vorschau des Badges"></canvas>
+    <div class="devbar">
+      <div class="row">
+        <div class="seg" role="group" aria-label="Vorschau-Umfang">
+          <button id="pvOne" class="on">Aktueller Slot</button><button id="pvAll">Alle Slots</button>
+        </div>
+        <button id="pvRestart">Neu starten</button>
+      </div>
+      <span id="status">Bereit. Badge einschalten, dann oben kurz drücken (Bluetooth-Symbol), dann senden.</span>
+    </div>
+  </div>
+
+  <div class="slots" id="slots"></div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="seg" role="group" aria-label="Inhaltstyp">
+          <button id="tText">Text</button><button id="tPix">Pixel-Editor</button>
+        </div>
+        <label class="ck"><input type="checkbox" id="sEnabled"> Slot aktiv</label>
+      </div>
+
+      <div id="textPane">
+        <textarea id="txt" spellcheck="false" placeholder="Dein Text…"></textarea>
+        <div class="row icons" id="iconBar" aria-label="Symbole einfügen"></div>
+        <div class="f2">
+          <label>Schrift
+            <select id="font">
+              <option value="c57">Klassisch 5×7</option>
+              <option value="c57b">Klassisch 5×7 fett</option>
+              <option value="mini">Mini 3×5 (zweizeilig mit Enter)</option>
+              <option value="canvas">Systemschrift (11 px hoch)</option>
+            </select>
+          </label>
+          <label>Ausrichtung (wenn ≤ 44 px)
+            <select id="align"><option value="center">Zentriert</option><option value="left">Links</option><option value="none">Keine Auffüllung</option></select>
+          </label>
+          <label>Zeichenabstand <input type="number" id="spacing" min="0" max="4" value="1"></label>
+          <label id="voffL">Vertikal versetzen <input type="number" id="voff" min="-4" max="6" value="2"></label>
+          <label class="ck"><input type="checkbox" id="prop" checked> Proportional</label>
+        </div>
+        <div id="canvasOpts" class="f2">
+          <label>Schriftfamilie
+            <select id="family">
+              <option>Helvetica</option><option>Arial Black</option><option>Verdana</option><option>Georgia</option>
+              <option>Courier New</option><option>Monaco</option><option>Silom</option><option>Impact</option>
+              <option>Chalkboard</option><option>monospace</option><option>serif</option><option>sans-serif</option>
+            </select>
+          </label>
+          <label>Größe (px) <input type="number" id="fsize" min="6" max="22" value="12"></label>
+          <label>Schwelle (1–254) <input type="number" id="thr" min="1" max="254" value="110"></label>
+          <label class="ck"><input type="checkbox" id="fbold"> Fett</label>
+          <label>Eigene Schrift laden (.ttf/.otf/.woff)
+            <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2">
+          </label>
+        </div>
+        <div class="row"><button id="toPix">Als Pixelbild weiterbearbeiten</button></div>
+        <p class="hint">Tipp: Echte Pixel-Fonts (z. B. als TTF heruntergeladen) über „Eigene Schrift laden“ einbinden, Größe auf die native Pixelgröße des Fonts stellen.</p>
+      </div>
+
+      <div id="pixPane" class="hidden">
+        <div class="row">
+          <div class="seg" role="group" aria-label="Werkzeug"><button id="toolPen" class="on">Stift</button><button id="toolErase">Radierer</button></div>
+          <button id="pUndo">Rückgängig</button>
+          <button id="pClear">Leeren</button>
+          <button id="pInv">Invertieren</button>
+          <button id="pFlip">Spiegeln</button>
+          <button data-sh="-1,0">←</button><button data-sh="1,0">→</button><button data-sh="0,-1">↑</button><button data-sh="0,1">↓</button>
+        </div>
+        <div class="ed" id="edWrap"><canvas id="ed"></canvas></div>
+        <div class="row">
+          <label>Breite (px) <input type="number" id="pw" min="8" max="2000" step="1" value="44" style="width:110px"></label>
+          <span id="frameTools" class="row">
+            <button id="fAdd">+ Frame (Kopie)</button><button id="fEmpty">+ leerer Frame</button><button id="fDel">Letzten Frame löschen</button>
+          </span>
+          <label>Bild importieren <input type="file" id="imgFile" accept="image/*"></label>
+        </div>
+        <p class="hint">Klicken/ziehen zum Zeichnen, Rechtsklick radiert. Im Modus „Animation“ ist die Fläche in Frames à 48 px geteilt (graue Ränder sind auf dem Badge voraussichtlich nicht sichtbar).</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Anzeige dieses Slots</h2>
+      <div class="f2">
+        <label>Modus
+          <select id="mode">
+            <option value="0">Laufschrift nach links</option>
+            <option value="1">Laufschrift nach rechts</option>
+            <option value="2">Nach oben</option>
+            <option value="3">Nach unten</option>
+            <option value="4">Stehend</option>
+            <option value="5">Animation (Frames à 48 px)</option>
+            <option value="6">Schneeflocken</option>
+            <option value="7">Bild (Vorhang)</option>
+            <option value="8">Laser</option>
+          </select>
+        </label>
+        <label>Tempo: <span id="spdV">4</span><input type="range" id="speed" min="1" max="8" value="4"></label>
+      </div>
+      <div class="row">
+        <label class="ck"><input type="checkbox" id="flash"> Blinken</label>
+        <label class="ck"><input type="checkbox" id="marquee"> Laufrahmen</label>
+      </div>
+      <h2 style="margin-top:18px">Übertragung</h2>
+      <div class="f2">
+        <label>Helligkeit (nicht jede Firmware)
+          <select id="bright"><option value="0">100 %</option><option value="16">75 %</option><option value="32">50 %</option><option value="64">25 %</option></select>
+        </label>
+        <label>Pause pro BLE-Paket (ms) <input type="number" id="bleDelay" min="0" max="200" value="10"></label>
+        <label class="ck"><input type="checkbox" id="anyDev"> Alle Geräte in der Auswahl zeigen</label>
+      </div>
+      <p class="meter hint" id="meter"></p>
+      <div class="row" style="margin-top:10px">
+        <button id="exp">Projekt speichern (.json)</button>
+        <label style="flex-direction:row;align-items:center;gap:6px">Laden <input type="file" id="imp" accept=".json,application/json"></label>
+        <button id="hexBtn">Hex-Dump</button>
+      </div>
+      <pre id="hex" class="hidden" style="font-size:11px;max-height:220px;overflow:auto;background:var(--bg);padding:8px;border-radius:8px"></pre>
+      <details>
+        <summary>Hinweise zum Badge</summary>
+        <p>Bluetooth: Web Bluetooth funktioniert in Chrome/Edge auf dem Mac (nicht in Safari, Firefox oder auf dem iPhone). Badge an, dann obere Taste kurz drücken – erst dann ist es als „LSLED“ sichtbar.</p>
+        <p>USB: Nur Badges mit USB-HID-Programmierung (VID 0416, PID 5020). Bei vielen Bluetooth-Versionen ist USB-C nur zum Laden da.</p>
+        <p>Protokoll: Service 0xFEE0, Characteristic 0xFEE1, Header „wang“, 8 Slots, 16-Byte-Pakete (BLE) bzw. 64-Byte-Reports (USB).</p>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+// ---------- Fonts ----------
+const F57 = {
+' ':[0,0,0],'!':[0x5F],'"':[7,0,7],'#':[0x14,0x7F,0x14,0x7F,0x14],'$':[0x24,0x2A,0x7F,0x2A,0x12],'%':[0x23,0x13,0x08,0x64,0x62],
+'&':[0x36,0x49,0x55,0x22,0x50],"'":[0x05,0x03],'(':[0x1C,0x22,0x41],')':[0x41,0x22,0x1C],'*':[0x08,0x2A,0x1C,0x2A,0x08],
+'+':[0x08,0x08,0x3E,0x08,0x08],',':[0x50,0x30],'-':[0x08,0x08,0x08,0x08,0x08],'.':[0x60,0x60],'/':[0x20,0x10,0x08,0x04,0x02],
+'0':[0x3E,0x51,0x49,0x45,0x3E],'1':[0x00,0x42,0x7F,0x40,0x00],'2':[0x42,0x61,0x51,0x49,0x46],'3':[0x21,0x41,0x45,0x4B,0x31],
+'4':[0x18,0x14,0x12,0x7F,0x10],'5':[0x27,0x45,0x45,0x45,0x39],'6':[0x3C,0x4A,0x49,0x49,0x30],'7':[0x01,0x71,0x09,0x05,0x03],
+'8':[0x36,0x49,0x49,0x49,0x36],'9':[0x06,0x49,0x49,0x29,0x1E],':':[0x36,0x36],';':[0x56,0x36],'<':[0x08,0x14,0x22,0x41],
+'=':[0x14,0x14,0x14,0x14,0x14],'>':[0x41,0x22,0x14,0x08],'?':[0x02,0x01,0x51,0x09,0x06],'@':[0x32,0x49,0x79,0x41,0x3E],
+'A':[0x7E,0x11,0x11,0x11,0x7E],'B':[0x7F,0x49,0x49,0x49,0x36],'C':[0x3E,0x41,0x41,0x41,0x22],'D':[0x7F,0x41,0x41,0x22,0x1C],
+'E':[0x7F,0x49,0x49,0x49,0x41],'F':[0x7F,0x09,0x09,0x01,0x01],'G':[0x3E,0x41,0x41,0x51,0x32],'H':[0x7F,0x08,0x08,0x08,0x7F],
+'I':[0x41,0x7F,0x41],'J':[0x20,0x40,0x41,0x3F,0x01],'K':[0x7F,0x08,0x14,0x22,0x41],'L':[0x7F,0x40,0x40,0x40,0x40],
+'M':[0x7F,0x02,0x04,0x02,0x7F],'N':[0x7F,0x04,0x08,0x10,0x7F],'O':[0x3E,0x41,0x41,0x41,0x3E],'P':[0x7F,0x09,0x09,0x09,0x06],
+'Q':[0x3E,0x41,0x51,0x21,0x5E],'R':[0x7F,0x09,0x19,0x29,0x46],'S':[0x46,0x49,0x49,0x49,0x31],'T':[0x01,0x01,0x7F,0x01,0x01],
+'U':[0x3F,0x40,0x40,0x40,0x3F],'V':[0x1F,0x20,0x40,0x20,0x1F],'W':[0x7F,0x20,0x18,0x20,0x7F],'X':[0x63,0x14,0x08,0x14,0x63],
+'Y':[0x03,0x04,0x78,0x04,0x03],'Z':[0x61,0x51,0x49,0x45,0x43],'[':[0x7F,0x41,0x41],'\\':[0x02,0x04,0x08,0x10,0x20],']':[0x41,0x41,0x7F],
+'^':[0x04,0x02,0x01,0x02,0x04],'_':[0x40,0x40,0x40,0x40,0x40],'`':[0x01,0x02,0x04],
+'a':[0x20,0x54,0x54,0x54,0x78],'b':[0x7F,0x48,0x44,0x44,0x38],'c':[0x38,0x44,0x44,0x44,0x20],'d':[0x38,0x44,0x44,0x48,0x7F],
+'e':[0x38,0x54,0x54,0x54,0x18],'f':[0x08,0x7E,0x09,0x01,0x02],'g':[0x08,0x14,0x54,0x54,0x3C],'h':[0x7F,0x08,0x04,0x04,0x78],
+'i':[0x44,0x7D,0x40],'j':[0x20,0x40,0x44,0x3D],'k':[0x7F,0x10,0x28,0x44],'l':[0x41,0x7F,0x40],'m':[0x7C,0x04,0x18,0x04,0x78],
+'n':[0x7C,0x08,0x04,0x04,0x78],'o':[0x38,0x44,0x44,0x44,0x38],'p':[0x7C,0x14,0x14,0x14,0x08],'q':[0x08,0x14,0x14,0x18,0x7C],
+'r':[0x7C,0x08,0x04,0x04,0x08],'s':[0x48,0x54,0x54,0x54,0x20],'t':[0x04,0x3F,0x44,0x40,0x20],'u':[0x3C,0x40,0x40,0x20,0x7C],
+'v':[0x1C,0x20,0x40,0x20,0x1C],'w':[0x3C,0x40,0x30,0x40,0x3C],'x':[0x44,0x28,0x10,0x28,0x44],'y':[0x0C,0x50,0x50,0x50,0x3C],
+'z':[0x44,0x64,0x54,0x4C,0x44],'{':[0x08,0x36,0x41],'|':[0x7F],'}':[0x41,0x36,0x08],'~':[0x08,0x04,0x08,0x10,0x08],
+'ä':[0x20,0x55,0x54,0x55,0x78],'ö':[0x38,0x45,0x44,0x45,0x38],'ü':[0x3C,0x41,0x40,0x21,0x7C],
+'Ä':[0x79,0x14,0x12,0x14,0x79],'Ö':[0x39,0x44,0x44,0x44,0x39],'Ü':[0x3D,0x40,0x40,0x40,0x3D],'ß':[0x7E,0x01,0x49,0x4E,0x30],
+'€':[0x14,0x3E,0x55,0x55,0x41],'°':[0x06,0x09,0x06]
+};
+const ICONS = {
+'♥':[".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X...","......."],
+'☺':[".XXXXX.","X.....X","X.X.X.X","X.....X","X.X.X.X","X..X..X",".XXXXX."],
+'★':["...X...","...X...","XXXXXXX",".XXXXX.","..XXX..",".XX.XX.","XX...XX"],
+'→':[".......","....X..",".....X.","XXXXXXX",".....X.","....X..","......."],
+'←':[".......","..X....",".X.....","XXXXXXX",".X.....","..X....","......."],
+'✓':[".......","......X",".....X.","X...X..",".X.X...","..X....","......."],
+'♪':["..XXXX.","..X..X.","..X..X.","..X..X.","XXX.XXX","XXX.XXX","......."],
+'☀':["X..X..X",".X.X.X.","..XXX..","XXXXXXX","..XXX..",".X.X.X.","X..X..X"]
+};
+for (const k in ICONS){const r=ICONS[k];const cols=[];for(let x=0;x<r[0].length;x++){let v=0;for(let y=0;y<7;y++)if(r[y][x]==='X')v|=1<<y;cols.push(v)}F57[k]=cols}
+
+const M35raw = {
+A:"010101111101101",B:"110101110101110",C:"011100100100011",D:"110101101101110",E:"111100110100111",F:"111100110100100",
+G:"011100101101011",H:"101101111101101",I:"111010010010111",J:"001001001101010",K:"101101110101101",L:"100100100100111",
+M:"101111111101101",N:"110101101101101",O:"010101101101010",P:"110101110100100",Q:"010101101110011",R:"110101110101101",
+S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",W:"101101111111101",X:"101101010101101",
+Y:"101101010010010",Z:"111001010100111",'0':"111101101101111",'1':"010110010010111",'2':"110001010100111",'3':"110001010001110",
+'4':"101101111001001",'5':"111100110001110",'6':"011100111101111",'7':"111001010010010",'8':"111101111101111",'9':"111101111001110",
+' ':"000000000000000",'?':"110001010000010",'-':"000000111000000",'/':"001001010100100",'+':"000010111010000",'=':"000111000111000",
+'#':"101111101111101",'Ä':"101010101111101",'Ö':"101000111101111",'Ü':"101000101101111",'ß':"110101110101110",'*':"101010111010101"
+};
+const M35n = {'.':[1,"00001"],'!':[1,"11101"],':':[1,"01010"],"'":[1,"11000"],',':[2,"0000000110"],'(':[2,"0110101001"],')':[2,"1001010110"],'♥':[5,"0101011111111110111000100"]};
+const M35={};
+const addM=(k,w,s)=>{const cols=[];for(let x=0;x<w;x++){let v=0;for(let y=0;y<5;y++)if(s[y*w+x]==='1')v|=1<<y;cols.push(v)}M35[k]=cols};
+for(const k in M35raw)addM(k,3,M35raw[k]);for(const k in M35n)addM(k,M35n[k][0],M35n[k][1]);
+
+// ---------- Bitmap ----------
+const H=11;
+class Bmp{constructor(w){this.w=Math.max(0,w|0);this.d=new Uint8Array(this.w*H)}
+  get(x,y){return x>=0&&x<this.w&&y>=0&&y<H?this.d[y*this.w+x]:0}
+  set(x,y,v){if(x>=0&&x<this.w&&y>=0&&y<H)this.d[y*this.w+x]=v?1:0}
+  clone(){const b=new Bmp(this.w);b.d.set(this.d);return b}
+  resized(w){const b=new Bmp(w);for(let y=0;y<H;y++)for(let x=0;x<Math.min(w,this.w);x++)b.set(x,y,this.get(x,y));return b}
+  toRows(){const r=[];for(let y=0;y<H;y++){let s='';for(let x=0;x<this.w;x++)s+=this.get(x,y)?'1':'0';r.push(s)}return r}
+  static fromRows(r){const w=r[0]?r[0].length:0;const b=new Bmp(w);for(let y=0;y<H;y++)for(let x=0;x<w;x++)b.set(x,y,r[y]&&r[y][x]==='1');return b}
+}
+const colsToBmp=(cols,yoff,h)=>{const b=new Bmp(cols.length);cols.forEach((v,x)=>{for(let y=0;y<h;y++)if(v>>y&1)b.set(x,y+yoff,1)});return b};
+const concat=list=>{const w=list.reduce((a,b)=>a+b.w,0);const o=new Bmp(w);let ox=0;for(const b of list){for(let y=0;y<H;y++)for(let x=0;x<b.w;x++)if(b.get(x,y))o.set(ox+x,y,1);ox+=b.w}return o};
+const trim=cols=>{let a=0,b=cols.length;while(a<b&&!cols[a])a++;while(b>a&&!cols[b-1])b--;return cols.slice(a,b)};
+
+function glyphCols(ch,font,s){
+  const tbl=font==='mini'?M35:F57;
+  let c=tbl[ch]; if(!c&&font==='mini')c=tbl[ch.toUpperCase()];
+  if(!c)c=tbl['?']||[];
+  c=c.slice();
+  if(ch===' ')return font==='mini'?[0,0]:[0,0,0];
+  if(s.prop)c=trim(c); if(!c.length)c=[0];
+  if(font==='c57b'){const o=c.concat([0]);for(let i=o.length-1;i>0;i--)o[i]|=c[i-1]||0;c=o}
+  return c;
+}
+function renderLine(text,font,s,yoff,h){
+  const parts=[];const chars=[...text];
+  chars.forEach((ch,i)=>{parts.push(colsToBmp(glyphCols(ch,font,s),yoff,h));if(i<chars.length-1&&s.spacing>0)parts.push(new Bmp(s.spacing))});
+  return concat(parts);
+}
+function renderCanvasText(s){
+  const fam=s.family||'sans-serif';
+  const font=`${s.bold?'bold ':''}${s.size}px "${fam}"`;
+  const c=document.createElement('canvas');const ctx=c.getContext('2d');ctx.font=font;
+  const w=Math.ceil(ctx.measureText(s.text||' ').width)+4;c.width=Math.max(1,w);c.height=H;
+  ctx.font=font;ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.letterSpacing=(s.spacing-1)+'px';
+  ctx.fillText(s.text.replace(/\n/g,' '),1,H/2+0.5+(s.voff-2));
+  const img=ctx.getImageData(0,0,c.width,H).data;const b=new Bmp(c.width);
+  for(let y=0;y<H;y++)for(let x=0;x<c.width;x++)if(img[(y*c.width+x)*4+3]>=s.thr)b.set(x,y,1);
+  let a=0,e=b.w;const colOn=x=>{for(let y=0;y<H;y++)if(b.get(x,y))return 1;return 0};
+  while(a<e&&!colOn(a))a++;while(e>a&&!colOn(e-1))e--;
+  const o=new Bmp(e-a);for(let y=0;y<H;y++)for(let x=a;x<e;x++)o.set(x-a,y,b.get(x,y));return o;
+}
+function pad(b,align){
+  if(align==='none'||b.w>=44)return b.w?b:new Bmp(8);
+  const o=new Bmp(44);const ox=align==='center'?Math.floor((44-b.w)/2):0;
+  for(let y=0;y<H;y++)for(let x=0;x<b.w;x++)o.set(x+ox,y,b.get(x,y));return o;
+}
+function textBmp(s){
+  if(s.font==='canvas')return pad(renderCanvasText(s),s.align);
+  if(s.font==='mini'){
+    const lines=s.text.split('\n').slice(0,2);
+    if(lines.length===1)return pad(renderLine(lines[0],'mini',s,3+(s.voff-2),5),s.align);
+    const l1=renderLine(lines[0],'mini',s,0,5),l2=renderLine(lines[1],'mini',s,6,5);
+    const w=Math.max(l1.w,l2.w,s.align==='none'?0:44);const o=new Bmp(w);
+    for(const [l] of [[l1],[l2]]){const ox=s.align==='center'?Math.floor((w-l.w)/2):0;for(let y=0;y<H;y++)for(let x=0;x<l.w;x++)if(l.get(x,y))o.set(x+ox,y,1)}
+    return o.w?o:new Bmp(8);
+  }
+  return pad(renderLine(s.text.replace(/\n/g,' '),s.font,s,s.voff,7),s.align);
+}
+
+// ---------- State ----------
+const defSlot=i=>({enabled:i===0,type:'text',text:i===0?'Hallo ♥':'',font:'c57',align:'center',spacing:1,voff:2,prop:true,
+  family:'Helvetica',size:12,thr:110,bold:false,pixels:new Bmp(44).toRows(),mode:i===0?0:0,speed:4,flash:false,marquee:false});
+let slots=[...Array(8)].map((_,i)=>defSlot(i));let cur=0;
+try{const s=JSON.parse(localStorage.getItem('badgeStudio')||'null');if(s&&s.slots)slots=s.slots.map((x,i)=>Object.assign(defSlot(i),x))}catch(e){}
+const save=()=>{try{localStorage.setItem('badgeStudio',JSON.stringify({slots}))}catch(e){}};
+const slotBmp=s=>s.type==='text'?textBmp(s):Bmp.fromRows(s.pixels);
+const $=id=>document.getElementById(id);
+const modeNames=['← Lauf','→ Lauf','↑ Hoch','↓ Runter','Stehend','Animation','Schnee','Bild','Laser'];
+
+// ---------- UI binding ----------
+function renderSlots(){
+  $('slots').innerHTML=slots.map((s,i)=>{const lbl=s.type==='text'?(s.text||'leer'):'Pixelbild';
+    return `<button class="slot ${i===cur?'on':''} ${s.enabled?'':'off'}" data-i="${i}"><b>Slot ${i+1}</b><span>${esc(lbl.slice(0,12))} · ${modeNames[s.mode]}</span></button>`}).join('');
+}
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('slots').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;cur=+b.dataset.i;loadUI();});
+$('iconBar').innerHTML=Object.keys(ICONS).map(k=>`<button data-ic="${k}" title="Symbol einfügen">${k}</button>`).join('')+'<button data-ic="ä">ä</button><button data-ic="ö">ö</button><button data-ic="ü">ü</button><button data-ic="ß">ß</button><button data-ic="€">€</button>';
+$('iconBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=$('txt');const p=t.selectionStart??t.value.length;
+  t.value=t.value.slice(0,p)+b.dataset.ic+t.value.slice(t.selectionEnd??p);t.focus();t.selectionStart=t.selectionEnd=p+b.dataset.ic.length;fromUI();});
+
+const fields=['txt','font','align','spacing','voff','prop','family','fsize','thr','fbold','mode','speed','flash','marquee','sEnabled'];
+function loadUI(){
+  const s=slots[cur];
+  $('txt').value=s.text;$('font').value=s.font;$('align').value=s.align;$('spacing').value=s.spacing;$('voff').value=s.voff;$('prop').checked=s.prop;
+  if(![...$('family').options].some(o=>o.value===s.family)){const o=document.createElement('option');o.textContent=s.family;$('family').append(o)}
+  $('family').value=s.family;$('fsize').value=s.size;$('thr').value=s.thr;$('fbold').checked=s.bold;
+  $('mode').value=s.mode;$('speed').value=s.speed;$('spdV').textContent=s.speed;$('flash').checked=s.flash;$('marquee').checked=s.marquee;$('sEnabled').checked=s.enabled;
+  edBmp=Bmp.fromRows(s.pixels);undo=[];
+  refresh();
+}
+function fromUI(){
+  const s=slots[cur];
+  Object.assign(s,{text:$('txt').value,font:$('font').value,align:$('align').value,spacing:+$('spacing').value||0,voff:+$('voff').value||0,prop:$('prop').checked,
+    family:$('family').value,size:+$('fsize').value||12,thr:+$('thr').value||110,bold:$('fbold').checked,mode:+$('mode').value,speed:+$('speed').value,
+    flash:$('flash').checked,marquee:$('marquee').checked,enabled:$('sEnabled').checked});
+  if(s.type==='text'&&s.text&&!s.enabled&&document.activeElement===$('txt')){s.enabled=true;$('sEnabled').checked=true}
+  $('spdV').textContent=s.speed;refresh();
+}
+fields.forEach(f=>{$(f).addEventListener('input',fromUI);$(f).addEventListener('change',fromUI)});
+function refresh(){
+  const s=slots[cur];
+  $('tText').classList.toggle('on',s.type==='text');$('tPix').classList.toggle('on',s.type==='pixel');
+  $('textPane').classList.toggle('hidden',s.type!=='text');$('pixPane').classList.toggle('hidden',s.type!=='pixel');
+  $('canvasOpts').classList.toggle('hidden',s.font!=='canvas');
+  $('frameTools').classList.toggle('hidden',s.mode!==5);
+  $('pw').value=edBmp.w;
+  renderSlots();drawEd();updateMeter();save();player=null;
+}
+$('tText').onclick=()=>{slots[cur].type='text';refresh()};
+$('tPix').onclick=()=>{slots[cur].type='pixel';refresh()};
+$('toPix').onclick=()=>{const b=textBmp(slots[cur]);edBmp=b;slots[cur].pixels=b.toRows();slots[cur].type='pixel';undo=[];refresh()};
+
+// custom font file
+let fontN=0;
+$('fontFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  try{const name='Eigene '+(++fontN)+' – '+f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);
+    const o=document.createElement('option');o.textContent=name;$('family').append(o);$('family').value=name;$('font').value='canvas';fromUI();setStatus('Schrift geladen: '+name+' (gilt nur bis zum Neuladen der Seite)')}
+  catch(err){setStatus('Schrift konnte nicht geladen werden: '+err.message,true)}});
+
+// ---------- Pixel editor ----------
+let edBmp=new Bmp(44),undo=[],tool=1,painting=false,paintVal=1;
+const CS=16,ed=$('ed'),ectx=ed.getContext('2d');
+function drawEd(){
+  const w=edBmp.w;ed.width=w*CS;ed.height=H*CS;ed.style.width=w*CS+'px';ed.style.height=H*CS+'px';
+  ectx.fillStyle='#0b0b0c';ectx.fillRect(0,0,ed.width,ed.height);
+  const anim=slots[cur].mode===5;
+  for(let x=0;x<w;x++){
+    const fx=x%48;const dim=anim&&(fx<2||fx>=46);
+    for(let y=0;y<H;y++){
+      ectx.fillStyle=edBmp.get(x,y)?(dim?'#8a3a33':'#ff3b2f'):(dim?'#1a1a1a':'#2a0d0b');
+      ectx.beginPath();ectx.arc(x*CS+CS/2,y*CS+CS/2,CS*0.4,0,7);ectx.fill();
+    }
+  }
+  ectx.strokeStyle='#ffffff40';ectx.lineWidth=1;
+  const step=anim?48:44;
+  for(let x=step;x<w;x+=step){ectx.beginPath();ectx.moveTo(x*CS+.5,0);ectx.lineTo(x*CS+.5,ed.height);ectx.stroke()}
+  if(!anim){ectx.strokeStyle='#ffffff18';for(let x=8;x<w;x+=8){if(x%44===0)continue;ectx.beginPath();ectx.moveTo(x*CS+.5,0);ectx.lineTo(x*CS+.5,ed.height);ectx.stroke()}}
+}
+const commitEd=()=>{slots[cur].pixels=edBmp.toRows();$('pw').value=edBmp.w;updateMeter();save();player=null;renderSlots()};
+const pushUndo=()=>{undo.push(edBmp.clone());if(undo.length>60)undo.shift()};
+const cell=e=>{const r=ed.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/CS),Math.floor((e.clientY-r.top)/CS)]};
+ed.addEventListener('contextmenu',e=>e.preventDefault());
+ed.addEventListener('pointerdown',e=>{pushUndo();painting=true;ed.setPointerCapture(e.pointerId);paintVal=e.button===2?0:tool;const[x,y]=cell(e);edBmp.set(x,y,paintVal);drawEd()});
+ed.addEventListener('pointermove',e=>{if(!painting)return;const[x,y]=cell(e);if(edBmp.get(x,y)!==paintVal){edBmp.set(x,y,paintVal);drawEd()}});
+const endPaint=()=>{if(painting){painting=false;commitEd()}};
+ed.addEventListener('pointerup',endPaint);ed.addEventListener('pointercancel',endPaint);
+$('toolPen').onclick=()=>{tool=1;$('toolPen').classList.add('on');$('toolErase').classList.remove('on')};
+$('toolErase').onclick=()=>{tool=0;$('toolErase').classList.add('on');$('toolPen').classList.remove('on')};
+const op=fn=>{pushUndo();fn();drawEd();commitEd()};
+$('pUndo').onclick=()=>{if(undo.length){edBmp=undo.pop();$('pw').value=edBmp.w;drawEd();commitEd()}};
+$('pClear').onclick=()=>op(()=>edBmp.d.fill(0));
+$('pInv').onclick=()=>op(()=>{for(let i=0;i<edBmp.d.length;i++)edBmp.d[i]^=1});
+$('pFlip').onclick=()=>op(()=>{const c=edBmp.clone();for(let y=0;y<H;y++)for(let x=0;x<c.w;x++)edBmp.set(x,y,c.get(c.w-1-x,y))});
+document.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>op(()=>{const[dx,dy]=b.dataset.sh.split(',').map(Number);const c=edBmp.clone();
+  for(let y=0;y<H;y++)for(let x=0;x<c.w;x++)edBmp.set(x,y,c.get(x-dx,y-dy))}));
+$('pw').addEventListener('change',()=>{const w=Math.max(8,Math.min(2000,+$('pw').value||44));op(()=>{edBmp=edBmp.resized(w)});$('pw').value=w});
+$('fAdd').onclick=()=>op(()=>{const fw=48;const n=Math.ceil(edBmp.w/fw)||1;const base=edBmp.resized(n*fw);const o=base.resized((n+1)*fw);
+  for(let y=0;y<H;y++)for(let x=0;x<fw;x++)o.set(n*fw+x,y,base.get((n-1)*fw+x,y));edBmp=o});
+$('fEmpty').onclick=()=>op(()=>{const n=Math.ceil(edBmp.w/48)||1;edBmp=edBmp.resized((n+1)*48)});
+$('fDel').onclick=()=>op(()=>{const n=Math.ceil(edBmp.w/48);if(n>1)edBmp=edBmp.resized((n-1)*48)});
+$('imgFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const w=Math.max(1,Math.round(img.width*H/img.height));const c=document.createElement('canvas');c.width=w;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,w,H);x.drawImage(img,0,0,w,H);const d=x.getImageData(0,0,w,H).data;
+    op(()=>{edBmp=new Bmp(w);for(let y=0;y<H;y++)for(let i=0;i<w;i++){const p=(y*w+i)*4;const l=0.3*d[p]+0.59*d[p+1]+0.11*d[p+2];edBmp.set(i,y,l<128)}});
+    URL.revokeObjectURL(img.src);setStatus('Bild importiert (dunkle Pixel = an). Bei Bedarf „Invertieren“.')};
+  img.src=URL.createObjectURL(f);e.target.value=''});
+
+// ---------- Protocol ----------
+function encodeBmp(b){
+  const n=Math.ceil(b.w/8);const out=new Uint8Array(n*H);
+  for(let c=0;c<n;c++)for(let y=0;y<H;y++){let v=0;for(let i=0;i<8;i++)if(b.get(c*8+i,y))v|=0x80>>i;out[c*H+y]=v}
+  return{n,bytes:out};
+}
+function buildPayload(){
+  const act=slots.filter(s=>s.enabled).slice(0,8);
+  const hdr=new Uint8Array(64);[...'wang'].forEach((c,i)=>hdr[i]=c.charCodeAt(0));
+  hdr[5]=+$('bright').value;
+  const datas=[];
+  act.forEach((s,i)=>{const e=encodeBmp(slotBmp(s));datas.push(e.bytes);
+    if(s.flash)hdr[6]|=1<<i;if(s.marquee)hdr[7]|=1<<i;
+    hdr[8+i]=((s.speed-1)&7)<<4|(s.mode&15);hdr[16+2*i]=e.n>>8&255;hdr[17+2*i]=e.n&255});
+  const d=new Date();hdr.set([d.getFullYear()&255,d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()],38);
+  const len=64+datas.reduce((a,b)=>a+b.length,0);const total=Math.ceil(len/64)*64;
+  const buf=new Uint8Array(total);buf.set(hdr,0);let o=64;for(const x of datas){buf.set(x,o);o+=x.length}
+  return{buf,count:act.length,len};
+}
+function updateMeter(){const p=buildPayload();$('meter').textContent=`${p.count} aktive Slots · ${p.len} Bytes${p.len>8192?' – Achtung: über 8 KB, das Badge lehnt das evtl. ab':''}`}
+$('hexBtn').onclick=()=>{const p=buildPayload().buf;let s='';for(let i=0;i<p.length;i+=16)s+=i.toString(16).padStart(4,'0')+'  '+[...p.slice(i,i+16)].map(b=>b.toString(16).padStart(2,'0')).join(' ')+'\n';$('hex').textContent=s;$('hex').classList.toggle('hidden')};
+function setStatus(t,err){$('status').textContent=t;$('status').classList.toggle('err',!!err)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+let bleChar=null,bleDev=null;
+$('btSend').onclick=async()=>{
+  if(!navigator.bluetooth){setStatus('Web Bluetooth fehlt – bitte Chrome oder Edge am Mac/PC verwenden.',true);return}
+  const p=buildPayload();if(!p.count){setStatus('Kein Slot aktiv.',true);return}
+  try{
+    if(!bleChar||!bleDev.gatt.connected){
+      const SVC=0xfee0;
+      const opts=$('anyDev').checked?{acceptAllDevices:true,optionalServices:[SVC]}:{filters:[{namePrefix:'LSLED'},{namePrefix:'LED'},{services:[SVC]}],optionalServices:[SVC]};
+      if(!bleDev||$('anyDev').checked)bleDev=await navigator.bluetooth.requestDevice(opts);
+      setStatus('Verbinde mit '+(bleDev.name||'Badge')+' …');
+      const srv=await bleDev.gatt.connect();const svc=await srv.getPrimaryService(SVC);bleChar=await svc.getCharacteristic(0xfee1);
+    }
+    const withResp=bleChar.properties.write;const dl=+$('bleDelay').value||0;
+    const n=Math.ceil(p.len/16);
+    for(let i=0;i<n;i++){const chunk=p.buf.slice(i*16,i*16+16);
+      if(withResp&&bleChar.writeValueWithResponse)await bleChar.writeValueWithResponse(chunk);
+      else if(bleChar.writeValueWithoutResponse)await bleChar.writeValueWithoutResponse(chunk);else await bleChar.writeValue(chunk);
+      if(dl)await sleep(dl);if(i%8===0)setStatus(`Sende … ${Math.round(i/n*100)} %`)}
+    setStatus(`Fertig: ${p.count} Slots (${p.len} Bytes) per Bluetooth übertragen.`);
+  }catch(err){bleChar=null;setStatus('Bluetooth: '+err.message,true)}
+};
+$('usbSend').onclick=async()=>{
+  if(!navigator.hid){setStatus('WebHID fehlt – bitte Chrome oder Edge verwenden.',true);return}
+  const p=buildPayload();if(!p.count){setStatus('Kein Slot aktiv.',true);return}
+  try{
+    const filters=$('anyDev').checked?[]:[{vendorId:0x0416,productId:0x5020}];
+    let [dev]=(await navigator.hid.getDevices()).filter(d=>d.vendorId===0x0416);
+    if(!dev||$('anyDev').checked)[dev]=await navigator.hid.requestDevice({filters});
+    if(!dev){setStatus('Kein USB-Gerät gewählt.',true);return}
+    if(!dev.opened)await dev.open();
+    const rid=dev.collections?.[0]?.outputReports?.[0]?.reportId??0;
+    for(let i=0;i<p.buf.length;i+=64){await dev.sendReport(rid,p.buf.slice(i,i+64));await sleep(2)}
+    setStatus(`Fertig: ${p.count} Slots per USB übertragen.`);
+  }catch(err){setStatus('USB: '+err.message,true)}
+};
+
+// ---------- Export/Import ----------
+$('exp').onclick=()=>{const blob=new Blob([JSON.stringify({app:'badge-studio',v:1,slots},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='badge-projekt.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());slots=j.slots.slice(0,8).map((x,i)=>Object.assign(defSlot(i),x));while(slots.length<8)slots.push(defSlot(slots.length));cur=0;loadUI();setStatus('Projekt geladen.')}catch(err){setStatus('Datei ungültig: '+err.message,true)}e.target.value=''});
+
+// ---------- Preview / simulation ----------
+const pv=$('prev'),pctx=pv.getContext('2d');
+let player=null,pvAll=false,pvIdx=0;
+$('pvOne').onclick=()=>{pvAll=false;$('pvOne').classList.add('on');$('pvAll').classList.remove('on');player=null};
+$('pvAll').onclick=()=>{pvAll=true;$('pvAll').classList.add('on');$('pvOne').classList.remove('on');player=null;pvIdx=0};
+$('pvRestart').onclick=()=>{player=null;pvIdx=0};
+const page=(b,i)=>{const o=new Bmp(44);const off=b.w<44?Math.floor((44-b.w)/2):i*44;for(let y=0;y<H;y++)for(let x=0;x<44;x++)o.set(x,y,b.get(x+(b.w<44?-off:off),y));return o};
+function makePlayer(s){
+  const b=slotBmp(s);const pages=Math.max(1,Math.ceil(b.w/44));let t=0;const seq=[];
+  const F=fn=>{const o=new Bmp(44);for(let y=0;y<H;y++)for(let x=0;x<44;x++)o.set(x,y,fn(x,y));return o};
+  const hold=(f,n)=>{for(let i=0;i<n;i++)seq.push(f)};
+  switch(s.mode){
+    case 0:for(let o=0;o<=b.w+44;o++)seq.push(F((x,y)=>b.get(x-44+o,y)));break;
+    case 1:for(let o=0;o<=b.w+44;o++)seq.push(F((x,y)=>b.get(x+b.w-o,y)));break;
+    case 2:case 3:for(let p=0;p<pages;p++){const pg=page(b,p);const d=s.mode===2?1:-1;
+      for(let k=H;k>0;k--)seq.push(F((x,y)=>pg.get(x,y+d*k)));hold(pg,24);for(let k=1;k<=H;k++)seq.push(F((x,y)=>pg.get(x,y-d*k)))}break;
+    case 4:for(let p=0;p<pages;p++)hold(page(b,p),40);break;
+    case 5:{const n=Math.max(1,Math.ceil(b.w/48));for(let r=0;r<3;r++)for(let f=0;f<n;f++)hold(F((x,y)=>b.get(f*48+x+2,y)),3)}break;
+    case 6:for(let p=0;p<pages;p++){const pg=page(b,p);const del=new Uint8Array(44*H).map(()=>Math.random()*18|0);
+      for(let k=0;k<30;k++)seq.push(F((x,y)=>{for(let yy=0;yy<H;yy++)if(pg.get(x,yy)){const d=del[yy*44+x];if(k>=d&&Math.min(yy,k-d)===y)return 1}return 0}));
+      hold(pg,24);for(let k=0;k<12;k++)seq.push(F((x,y)=>pg.get(x,y)&&del[y*44+x]>k*1.5?1:0))}break;
+    case 7:for(let p=0;p<pages;p++){const pg=page(b,p);for(let k=0;k<=22;k++)seq.push(F((x,y)=>Math.abs(x-21.5)<=k?pg.get(x,y):0));
+      hold(pg,30);for(let k=22;k>=0;k--)seq.push(F((x,y)=>Math.abs(x-21.5)<=k?pg.get(x,y):0))}break;
+    case 8:for(let p=0;p<pages;p++){const pg=page(b,p);for(let c=0;c<44;c++)seq.push(F((x,y)=>x<c?pg.get(x,y):(pg.get(c,y)&&x>=c?1:0)));
+      hold(pg,30);for(let c=0;c<44;c++)seq.push(F((x,y)=>x>c?pg.get(x,y):(pg.get(c,y)&&x<=c?1:0)))}break;
+  }
+  if(!seq.length)seq.push(new Bmp(44));
+  return{s,seq,i:0,t:0};
+}
+const speedMs=[120,95,75,60,48,38,30,22];
+function border(t){const o=new Bmp(44);const per=[];for(let x=0;x<44;x++)per.push([x,0]);for(let y=1;y<H;y++)per.push([43,y]);for(let x=42;x>=0;x--)per.push([x,10]);for(let y=9;y>0;y--)per.push([0,y]);
+  per.forEach(([x,y],i)=>{if((i+t)%4<2)o.set(x,y,1)});return o}
+let last=0,acc=0,frame=new Bmp(44),tick=0;
+function loop(ts){
+  const dt=ts-last;last=ts;acc+=dt;
+  if(!player){
+    let s;if(pvAll){const act=slots.filter(x=>x.enabled);if(act.length){pvIdx%=act.length;s=act[pvIdx]}else s=slots[cur]}else s=slots[cur];
+    player=makePlayer(s);
+  }
+  const ms=speedMs[(player.s.speed-1)&7];
+  while(acc>=ms){acc-=ms;tick++;frame=player.seq[player.i];player.i++;
+    if(player.i>=player.seq.length){if(pvAll)pvIdx++;player=null;break}}
+  let f=frame;
+  if(player&&player.s.marquee){const bd=border(tick>>0);f=f.clone();for(let i=0;i<f.d.length;i++)f.d[i]|=bd.d[i]}
+  const blank=player&&player.s.flash&&(Math.floor(ts/350)%2===1);
+  drawLEDs(f,blank);
+  requestAnimationFrame(loop);
+}
+function drawLEDs(f,blank){
+  const W=pv.width,Hh=pv.height,cw=W/44,ch=Hh/11;
+  pctx.fillStyle='#050505';pctx.fillRect(0,0,W,Hh);
+  for(let y=0;y<H;y++)for(let x=0;x<44;x++){
+    const on=!blank&&f.get(x,y);
+    pctx.fillStyle=on?'#ff3b2f':'#2a0d0b';
+    if(on){pctx.shadowColor='#ff3b2f';pctx.shadowBlur=cw*0.6}else pctx.shadowBlur=0;
+    pctx.beginPath();pctx.arc(x*cw+cw/2,y*ch+ch/2,Math.min(cw,ch)*0.36,0,7);pctx.fill();
+  }
+  pctx.shadowBlur=0;
+}
+loadUI();requestAnimationFrame(t=>{last=t;loop(t)});
+if(!navigator.bluetooth&&!navigator.hid)setStatus('Hinweis: Dieser Browser kann weder Bluetooth noch USB – zum Senden Chrome oder Edge am Mac nutzen. Vorschau und Editor funktionieren trotzdem.');
+}
+</script>
+</body>
+</html>
