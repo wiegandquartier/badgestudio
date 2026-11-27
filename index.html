@@ -175,7 +175,8 @@ code{overflow-wrap:anywhere}
           <select id="bright"><option value="0">100 %</option><option value="16">75 %</option><option value="32">50 %</option><option value="64">25 %</option></select>
         </label>
         <label>Pause pro BLE-Paket (ms) <input type="number" id="bleDelay" min="0" max="200" value="10"></label>
-        <label>Horizontale Korrektur (px, negativ = nach links) <input type="number" id="xcorr" min="-4" max="4" value="-1"></label>
+        <label>Horizontale Korrektur (px, negativ = nach links) <input type="number" id="xcorr" min="-4" max="4" value="0"></label>
+        <label class="ck"><input type="checkbox" id="testPat"> Beim nächsten Senden Testmuster schicken</label>
         <label class="ck"><input type="checkbox" id="anyDev"> Alle Geräte in der Auswahl zeigen</label>
       </div>
       <p class="meter hint" id="meter"></p>
@@ -317,8 +318,8 @@ const defSlot=i=>({enabled:i===0,type:'text',text:i===0?'Hallo ♥':'',font:'c57
   family:'Helvetica',size:12,thr:110,bold:false,pixels:new Bmp(44).toRows(),mode:4,speed:4,flash:false,marquee:false});
 let slots=[...Array(8)].map((_,i)=>defSlot(i));let cur=0;
 try{const s=JSON.parse(localStorage.getItem('badgeStudio')||'null');if(s&&s.slots)slots=s.slots.map((x,i)=>Object.assign(defSlot(i),x))}catch(e){}
-const save=()=>{try{localStorage.setItem('badgeStudio',JSON.stringify({slots}));localStorage.setItem('badgeStudioXcorr',$('xcorr').value)}catch(e){}};
-try{const xc=localStorage.getItem('badgeStudioXcorr');if(xc!==null)document.getElementById('xcorr').value=xc}catch(e){}
+const save=()=>{try{localStorage.setItem('badgeStudio',JSON.stringify({slots}));localStorage.setItem('badgeStudioXcorr2',$('xcorr').value)}catch(e){}};
+try{const xc=localStorage.getItem('badgeStudioXcorr2');if(xc!==null)document.getElementById('xcorr').value=xc}catch(e){}
 const slotBmp=s=>s.type==='text'?textBmp(s):Bmp.fromRows(s.pixels);
 const $=id=>document.getElementById(id);
 const modeNames=['← Lauf','→ Lauf','↑ Hoch','↓ Runter','Stehend','Animation','Schnee','Bild','Laser'];
@@ -428,8 +429,16 @@ function encodeBmp(b){
   for(let c=0;c<n;c++)for(let y=0;y<H;y++){let v=0;for(let i=0;i<8;i++)if(b.get(c*8+i,y))v|=0x80>>i;out[c*H+y]=v}
   return{n,bytes:out};
 }
-function buildPayload(){
-  const act=slots.filter(s=>s.enabled).slice(0,8);
+function testSlots(){
+  const mk=fn=>{const b=new Bmp(44);for(let y=0;y<H;y++)for(let x=0;x<44;x++)if(fn(x,y))b.set(x,y,1);return Object.assign(defSlot(0),{enabled:true,type:'pixel',pixels:b.toRows(),mode:4})};
+  return[
+    mk((x,y)=>x===0||x===43||y===0||y===10||(x%4===0&&y<=3)),   // Rahmen über alle 44 Spalten, Striche alle 4 Spalten
+    mk((x,y)=>x<10),                                            // Block links: Spalten 0–9
+    mk((x,y)=>x>=34)                                            // Block rechts: Spalten 34–43
+  ];
+}
+function buildPayload(list){
+  const act=(list||slots.filter(s=>s.enabled)).slice(0,8);
   const hdr=new Uint8Array(64);[...'wang'].forEach((c,i)=>hdr[i]=c.charCodeAt(0));
   hdr[5]=+$('bright').value;
   const datas=[];
@@ -452,7 +461,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let bleChar=null,bleDev=null;
 $('btSend').onclick=async()=>{
   if(!navigator.bluetooth){setStatus('Web Bluetooth fehlt – bitte Chrome oder Edge am Mac/PC verwenden.',true);return}
-  const p=buildPayload();if(!p.count){setStatus('Kein Slot aktiv.',true);return}
+  const test=$('testPat').checked;const p=buildPayload(test?testSlots():null);if(!p.count){setStatus('Kein Slot aktiv.',true);return}
   try{
     if(!bleChar||!bleDev.gatt.connected){
       const SVC=0xfee0;
@@ -467,14 +476,14 @@ $('btSend').onclick=async()=>{
       if(withResp&&bleChar.writeValueWithResponse)await bleChar.writeValueWithResponse(chunk);
       else if(bleChar.writeValueWithoutResponse)await bleChar.writeValueWithoutResponse(chunk);else await bleChar.writeValue(chunk);
       if(dl)await sleep(dl);if(i%8===0)setStatus(`Sende … ${Math.round(i/n*100)} %`)}
-    setStatus(`Fertig: ${p.count} Slots (${p.len} Bytes) per Bluetooth übertragen.`);
+    setStatus(test?'Testmuster gesendet: 1 = Rahmen, 2 = Block links (Spalten 0–9), 3 = Block rechts (34–43). Bitte zählen, wie viele Spalten jeweils links/rechts frei sind.':`Fertig: ${p.count} Slots (${p.len} Bytes) per Bluetooth übertragen.`);if(test)$('testPat').checked=false;
   }catch(err){bleChar=null;const lin=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
     const usbHint=/connect|GATT|abort|disconnect/i.test(err.message)?' – Steckt das Badge noch am USB-Kabel? Für Bluetooth muss es abgezogen sein.':'';
     setStatus('Bluetooth: '+err.message+usbHint+(lin&&!navigator.bluetooth?' – unter Linux muss in chrome://flags „Experimental Web Platform features“ aktiv sein (siehe README).':''),true)}
 };
 $('usbSend').onclick=async()=>{
   if(!navigator.hid){setStatus('WebHID fehlt – bitte Chrome oder Edge verwenden.',true);return}
-  const p=buildPayload();if(!p.count){setStatus('Kein Slot aktiv.',true);return}
+  const test=$('testPat').checked;const p=buildPayload(test?testSlots():null);if(!p.count){setStatus('Kein Slot aktiv.',true);return}
   try{
     const filters=$('anyDev').checked?[]:[{vendorId:0x0416,productId:0x5020}];
     let [dev]=(await navigator.hid.getDevices()).filter(d=>d.vendorId===0x0416);
@@ -483,7 +492,7 @@ $('usbSend').onclick=async()=>{
     if(!dev.opened)await dev.open();
     const rid=dev.collections?.[0]?.outputReports?.[0]?.reportId??0;
     for(let i=0;i<p.buf.length;i+=64){await dev.sendReport(rid,p.buf.slice(i,i+64));await sleep(2)}
-    setStatus(`Fertig: ${p.count} Slots per USB übertragen.`);
+    setStatus(test?'Testmuster gesendet: 1 = Rahmen, 2 = Block links (Spalten 0–9), 3 = Block rechts (34–43). Bitte zählen, wie viele Spalten jeweils links/rechts frei sind.':`Fertig: ${p.count} Slots per USB übertragen.`);if(test)$('testPat').checked=false;
   }catch(err){const lin=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
     setStatus('USB: '+err.message+(lin?' – unter Linux: udev-Regel 69-led-badge.rules anlegen und Chromium danach vollständig beenden und neu starten (siehe README).':''),true)}
 };

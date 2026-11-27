@@ -30,7 +30,7 @@ Wird das Badge in der Auswahl nicht angezeigt, unter „Übertragung“ den Hake
 
 Neue Slots starten im Modus **Stehend**.
 
-**Horizontale Korrektur:** Das Badge zeigt die Grafik um eine Spalte nach rechts versetzt an. Die App gleicht das beim Senden aus (Standard −1 px, einstellbar unter „Übertragung“). Bei Laufschrift nach links/rechts wird nicht korrigiert, dort spielt der Versatz keine Rolle.
+**Position auf dem Badge:** Die Firmware platziert stehende Grafiken offenbar nicht exakt so wie gesendet (am DD4503-10 beobachtet: „Andrea“ zwei Spalten weiter rechts als in der Vorschau). Zum Vermessen gibt es unter „Übertragung“ die Option „Beim nächsten Senden Testmuster schicken“. Sie sendet drei Slots: einen Rahmen über alle 44 Spalten, einen Block in den Spalten 0–9 und einen Block in den Spalten 34–43. Die „Horizontale Korrektur“ verschiebt Grafiken beim Senden (Standard 0) und wird angepasst, sobald das Verhalten vermessen ist.
 
 ### Linux (Chrome/Chromium)
 
@@ -111,7 +111,7 @@ Quellen: [fossasia/badgemagic-firmware](https://github.com/fossasia/badgemagic-f
 - Die Frame-Breite im Animationsmodus (48 px) ist noch nicht am echten Badge bestätigt.
 - Die Vorschau der Modi Schneeflocken, Bild und Laser ist nur angenähert.
 - Die Helligkeits-Einstellung wirkt nicht bei jeder Firmware.
-- Der Spaltenversatz (−1 px) ist bisher nur am DD4503-10 beobachtet. Bei anderen Badges die Korrektur ggf. auf 0 stellen.
+- Wie die Firmware stehende Grafiken horizontal platziert, ist noch nicht vermessen (siehe Testmuster).
 
 ## Lizenz
 
