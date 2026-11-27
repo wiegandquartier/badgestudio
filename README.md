@@ -23,35 +23,65 @@ Getestet wird mit dem Badge **DD4503-10** (Typ B1144, Chip WCH CH583). Gedacht i
 1. `index.html` in **Chrome** oder **Edge** öffnen. Safari und Firefox können weder Web Bluetooth noch WebHID, auf dem iPhone geht es deshalb nicht.
 2. Inhalte gestalten.
 3. Übertragen:
-   - **Bluetooth:** Badge einschalten, dann die obere Taste noch einmal kurz drücken, bis das Bluetooth-Symbol erscheint. Danach auf „Per Bluetooth senden“ klicken und „LSLED“ wählen.
+   - **Bluetooth:** **Zuerst das USB-Kabel abziehen.** Solange das Badge am USB hängt, bleibt es zwar sichtbar, nimmt aber keine Bluetooth-Verbindung an. Dann Badge einschalten, die obere Taste noch einmal kurz drücken, bis das Bluetooth-Symbol erscheint. Danach auf „Per Bluetooth senden“ klicken und „LSLED“ wählen.
    - **USB:** Badge per USB-C anstecken, auf „Per USB senden“ klicken und das Gerät („CH583“, Kennung 0416:5020) wählen.
 
 Wird das Badge in der Auswahl nicht angezeigt, unter „Übertragung“ den Haken bei „Alle Geräte in der Auswahl zeigen“ setzen.
 
 Neue Slots starten im Modus **Stehend**.
 
+**Horizontale Korrektur:** Das Badge zeigt die Grafik um eine Spalte nach rechts versetzt an. Die App gleicht das beim Senden aus (Standard −1 px, einstellbar unter „Übertragung“). Bei Laufschrift nach links/rechts wird nicht korrigiert, dort spielt der Versatz keine Rolle.
+
 ### Linux (Chrome/Chromium)
 
-**USB:** Chromium darf `/dev/hidraw*` standardmäßig nicht öffnen, die Verbindung schlägt dann nach der Auswahl fehl. Abhilfe ist eine udev-Regel:
+**USB:** Chromium darf `/dev/hidraw*` standardmäßig nicht öffnen. Abhilfe ist eine udev-Regel. Der Dateiname ist wichtig: Die Nummer muss **kleiner als 70** sein. Die Rechte für den angemeldeten Benutzer werden in `73-seat-late.rules` gesetzt, und `70-snap.chromium.rules` nimmt das Gerät beim Anstecken in die Freigabeliste eines laufenden Chromium-Snaps auf. Beides greift nur, wenn die Tags vorher gesetzt sind. Eine `99-…`-Regel kommt zu spät und bleibt wirkungslos.
 
 ```sh
-echo 'KERNEL=="hidraw*", ATTRS{idVendor}=="0416", ATTRS{idProduct}=="5020", MODE="0660", TAG+="uaccess"' \
-  | sudo tee /etc/udev/rules.d/99-led-badge.rules
-sudo udevadm control --reload-rules && sudo udevadm trigger
+sudo tee /etc/udev/rules.d/69-led-badge.rules <<'EOF'
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0416", ATTRS{idProduct}=="5020", \
+  MODE="0660", GROUP="plugdev", TAG+="uaccess", \
+  TAG+="snap_chromium_chromium", TAG+="snap_chromium_chromedriver"
+EOF
+sudo udevadm control --reload-rules
+sudo udevadm trigger --action=add --subsystem-match=hidraw
 ```
 
-Danach das Badge ab- und wieder anstecken.
+Die `snap_chromium_*`-Tags nehmen das Badge in die Geräte-Freigabe (Device-Cgroup) des Chromium-Snaps auf. Ohne sie blockiert snapd den Zugriff, egal welche Rechte die Gerätedatei hat. Bei Google Chrome als .deb sind sie unnötig, schaden aber nicht.
+
+Danach **Chromium vollständig beenden** und neu starten. Die Freigabeliste wird beim Programmstart aufgebaut, ein laufender Browser übernimmt die Änderung nicht. Fenster schließen reicht nicht, weil Hintergrundprozesse weiterlaufen:
+
+```sh
+pkill -f chromium && sleep 2 && chromium &
+```
+
+Kontrolle (das `+` steht für die gesetzte ACL):
+
+```sh
+ls -l /dev/hidraw*     # crw-rw----+ 1 root plugdev …
+getfacl /dev/hidraw1   # user:<name>:rw-
+udevadm info -q all -n /dev/hidraw1 | grep CURRENT_TAGS   # …:snap_chromium_chromium:…
+```
+
+Hinweise zur Fehlersuche:
+- `snap connect chromium:raw-usb` hilft nicht: Die App nutzt WebHID (`/dev/hidraw*`), nicht WebUSB (`/dev/bus/usb`).
+- `snap connect chromium:hidraw` geht auf einem normalen Desktop nicht, weil es keinen passenden Slot gibt.
+- AppArmor ist nicht die Ursache: `/dev/hidraw*` ist über `u2f-devices` bereits erlaubt. Der Zugriff scheitert an der Device-Cgroup.
 
 **Bluetooth:** Web Bluetooth ist unter Linux hinter einem Flag versteckt. Unter `chrome://flags/#enable-experimental-web-platform-features` aktivieren und den Browser neu starten. BlueZ muss laufen (`systemctl status bluetooth`).
 
-**Snap-Chromium** (z. B. Ubuntu) ist zusätzlich abgeschottet:
+**Für Bluetooth das USB-Kabel abziehen.** Mit Kabel wirbt das Badge ohne Namen und bricht Verbindungen mit `le-connection-abort-by-local` ab. Im Auswahldialog taucht es dann höchstens als namenloser Eintrag auf.
+
+Prüfen, ob das Badge im Bluetooth-Modus ist und sendet:
 
 ```sh
-sudo snap connect chromium:raw-usb
-sudo snap connect chromium:bluez
+bluetoothctl --timeout 15 scan le | grep -i lsled
 ```
 
-Klappt es trotzdem nicht, Google Chrome als .deb verwenden, das läuft ohne Snap-Abschottung.
+Erscheint hier nichts, ist das Badge nicht im Bluetooth-Modus, und es hilft keine Browser-Einstellung. Taucht es nur als MAC-Adresse ohne Namen auf, hängt vermutlich noch das USB-Kabel dran.
+
+Das Snap-Interface `bluez` ist auf Ubuntu bereits automatisch verbunden. `snap connect chromium:bluez` ist normalerweise nicht nötig, prüfen lässt es sich mit `snap connections chromium`.
+
+Unter Ubuntu ist `chromium-browser` nur noch ein Übergangspaket für den Snap. Brave ist dort ebenfalls ein Snap und hat dieselben Einschränkungen. Klappt es trotzdem nicht, Google Chrome als .deb verwenden.
 
 Web Bluetooth und WebHID brauchen einen *sicheren Kontext*. Eine lokal geöffnete Datei (`file://`) zählt dazu, `http://localhost` ebenfalls, eine Seite über HTTPS (z. B. GitHub Pages) auch.
 
@@ -81,6 +111,7 @@ Quellen: [fossasia/badgemagic-firmware](https://github.com/fossasia/badgemagic-f
 - Die Frame-Breite im Animationsmodus (48 px) ist noch nicht am echten Badge bestätigt.
 - Die Vorschau der Modi Schneeflocken, Bild und Laser ist nur angenähert.
 - Die Helligkeits-Einstellung wirkt nicht bei jeder Firmware.
+- Der Spaltenversatz (−1 px) ist bisher nur am DD4503-10 beobachtet. Bei anderen Badges die Korrektur ggf. auf 0 stellen.
 
 ## Lizenz
 

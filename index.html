@@ -175,6 +175,7 @@ code{overflow-wrap:anywhere}
           <select id="bright"><option value="0">100 %</option><option value="16">75 %</option><option value="32">50 %</option><option value="64">25 %</option></select>
         </label>
         <label>Pause pro BLE-Paket (ms) <input type="number" id="bleDelay" min="0" max="200" value="10"></label>
+        <label>Horizontale Korrektur (px, negativ = nach links) <input type="number" id="xcorr" min="-4" max="4" value="-1"></label>
         <label class="ck"><input type="checkbox" id="anyDev"> Alle Geräte in der Auswahl zeigen</label>
       </div>
       <p class="meter hint" id="meter"></p>
@@ -316,7 +317,8 @@ const defSlot=i=>({enabled:i===0,type:'text',text:i===0?'Hallo ♥':'',font:'c57
   family:'Helvetica',size:12,thr:110,bold:false,pixels:new Bmp(44).toRows(),mode:4,speed:4,flash:false,marquee:false});
 let slots=[...Array(8)].map((_,i)=>defSlot(i));let cur=0;
 try{const s=JSON.parse(localStorage.getItem('badgeStudio')||'null');if(s&&s.slots)slots=s.slots.map((x,i)=>Object.assign(defSlot(i),x))}catch(e){}
-const save=()=>{try{localStorage.setItem('badgeStudio',JSON.stringify({slots}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('badgeStudio',JSON.stringify({slots}));localStorage.setItem('badgeStudioXcorr',$('xcorr').value)}catch(e){}};
+try{const xc=localStorage.getItem('badgeStudioXcorr');if(xc!==null)document.getElementById('xcorr').value=xc}catch(e){}
 const slotBmp=s=>s.type==='text'?textBmp(s):Bmp.fromRows(s.pixels);
 const $=id=>document.getElementById(id);
 const modeNames=['← Lauf','→ Lauf','↑ Hoch','↓ Runter','Stehend','Animation','Schnee','Bild','Laser'];
@@ -351,6 +353,7 @@ function fromUI(){
   $('spdV').textContent=s.speed;refresh();
 }
 fields.forEach(f=>{$(f).addEventListener('input',fromUI);$(f).addEventListener('change',fromUI)});
+$('xcorr').addEventListener('change',()=>{save();updateMeter()});
 function refresh(){
   const s=slots[cur];
   $('tText').classList.toggle('on',s.type==='text');$('tPix').classList.toggle('on',s.type==='pixel');
@@ -430,7 +433,10 @@ function buildPayload(){
   const hdr=new Uint8Array(64);[...'wang'].forEach((c,i)=>hdr[i]=c.charCodeAt(0));
   hdr[5]=+$('bright').value;
   const datas=[];
-  act.forEach((s,i)=>{const e=encodeBmp(slotBmp(s));datas.push(e.bytes);
+  const xc=Math.max(-4,Math.min(4,parseInt($('xcorr').value,10)||0));
+  // Korrektur gegen den Spaltenversatz des Badges; Laufschrift links/rechts bleibt unverändert
+  const shift=(b,m)=>{if(!xc||m===0||m===1)return b;const o=new Bmp(b.w);for(let y=0;y<H;y++)for(let x=0;x<b.w;x++)o.set(x,y,b.get(x-xc,y));return o};
+  act.forEach((s,i)=>{const e=encodeBmp(shift(slotBmp(s),s.mode));datas.push(e.bytes);
     if(s.flash)hdr[6]|=1<<i;if(s.marquee)hdr[7]|=1<<i;
     hdr[8+i]=((s.speed-1)&7)<<4|(s.mode&15);hdr[16+2*i]=e.n>>8&255;hdr[17+2*i]=e.n&255});
   const d=new Date();hdr.set([d.getFullYear()&255,d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()],38);
@@ -463,7 +469,8 @@ $('btSend').onclick=async()=>{
       if(dl)await sleep(dl);if(i%8===0)setStatus(`Sende … ${Math.round(i/n*100)} %`)}
     setStatus(`Fertig: ${p.count} Slots (${p.len} Bytes) per Bluetooth übertragen.`);
   }catch(err){bleChar=null;const lin=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
-    setStatus('Bluetooth: '+err.message+(lin?' – unter Linux muss in chrome://flags „Experimental Web Platform features“ aktiv sein (siehe README).':''),true)}
+    const usbHint=/connect|GATT|abort|disconnect/i.test(err.message)?' – Steckt das Badge noch am USB-Kabel? Für Bluetooth muss es abgezogen sein.':'';
+    setStatus('Bluetooth: '+err.message+usbHint+(lin&&!navigator.bluetooth?' – unter Linux muss in chrome://flags „Experimental Web Platform features“ aktiv sein (siehe README).':''),true)}
 };
 $('usbSend').onclick=async()=>{
   if(!navigator.hid){setStatus('WebHID fehlt – bitte Chrome oder Edge verwenden.',true);return}
@@ -478,7 +485,7 @@ $('usbSend').onclick=async()=>{
     for(let i=0;i<p.buf.length;i+=64){await dev.sendReport(rid,p.buf.slice(i,i+64));await sleep(2)}
     setStatus(`Fertig: ${p.count} Slots per USB übertragen.`);
   }catch(err){const lin=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
-    setStatus('USB: '+err.message+(lin?' – unter Linux fehlt meist die udev-Regel für /dev/hidraw (siehe README).':''),true)}
+    setStatus('USB: '+err.message+(lin?' – unter Linux: udev-Regel 69-led-badge.rules anlegen und Chromium danach vollständig beenden und neu starten (siehe README).':''),true)}
 };
 
 // ---------- Export/Import ----------
