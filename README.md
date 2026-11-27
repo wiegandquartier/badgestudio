@@ -14,7 +14,10 @@ Getestet wird mit dem Badge **DD4503-10** (Typ B1144, Chip WCH CH583). Gedacht i
   - **Hoch schlank 4×9 (serifenlos)**: wie Hoch schmal, aber ohne Serifen. I, l, i, 1, t, r usw. brauchen nur 1–3 Spalten, dadurch passt rund ein Fünftel mehr Text aufs Badge
   - **Kompakt 3×5**: Groß- und Kleinbuchstaben mit Unterlängen, passt viel Text auf 44 Spalten. Mit Enter **zweizeilig**. In der zweiten Zeile ist unten kein Platz mehr, dort fehlen die Unterlängen von g, j, p, q, y
   - **Schmal 3×7**: schmale Schrift mit Groß- und Kleinbuchstaben und zwei Zeilen Unterlänge
-  - **Futuristisch 5×7**: kantige Techno-Optik mit doppelt starken Senkrechten, von domsson (CC0), Umlaute ergänzt
+  - **Futuristisch 5×7**: kantige Techno-Optik mit doppelt starken Senkrechten
+  - **Handy 5×7**: kräftige Schrift im Stil alter Nokia-Handys
+  - **Oldschool 5×7**: klassische, dünne Bitmap-Schrift
+  - Futuristisch, Handy und Oldschool stammen von domsson (CC0), die Umlaute sind ergänzt
   - Die Größenangaben bezeichnen jeweils Breite × Höhe der Großbuchstaben, ohne Abstand und Unterlänge.
   - jede Schrift wahlweise **fett** und proportional oder mit fester Breite. Hoch 5×9 fett verdoppelt auch die Querstriche und nutzt dafür alle 11 Zeilen
   - Symbole: ♥ ☺ ★ → ← ✓ ♪ ☀
@@ -133,4 +136,4 @@ Quellen: [fossasia/badgemagic-firmware](https://github.com/fossasia/badgemagic-f
 
 [MIT](LICENSE) © 2026 Wiegand Quartier
 
-Die Schriften Hoch 5×9, Hoch schmal 4×9, Hoch schlank 4×9, Kompakt und Schmal sind eigene Entwürfe für dieses Projekt. „Futuristisch 5×7“ stammt aus [ASCII Bitmap Font „futuristic“](https://opengameart.org/content/ascii-bitmap-font-futuristic) von domsson (CC0), die Umlaute sind für dieses Projekt ergänzt. Die 5×7-Grundschrift folgt dem klassischen glcdfont, der u. a. in Adafruit GFX (BSD-Lizenz) verbreitet ist.
+Die Schriften Hoch 5×9, Hoch schmal 4×9, Hoch schlank 4×9, Kompakt und Schmal sind eigene Entwürfe für dieses Projekt. „Futuristisch 5×7“, „Handy 5×7“ und „Oldschool 5×7“ stammen aus den ASCII-Bitmap-Fonts [„futuristic“](https://opengameart.org/content/ascii-bitmap-font-futuristic), [„cellphone“](https://opengameart.org/node/25335) und [„oldschool“](https://opengameart.org/content/ascii-bitmap-font-oldschool) von domsson (CC0), die Umlaute sind für dieses Projekt ergänzt. Die 5×7-Grundschrift folgt dem klassischen glcdfont, der u. a. in Adafruit GFX (BSD-Lizenz) verbreitet ist.
