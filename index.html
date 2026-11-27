@@ -313,7 +313,7 @@ function textBmp(s){
 
 // ---------- State ----------
 const defSlot=i=>({enabled:i===0,type:'text',text:i===0?'Hallo ♥':'',font:'c57',align:'center',spacing:1,voff:2,prop:true,
-  family:'Helvetica',size:12,thr:110,bold:false,pixels:new Bmp(44).toRows(),mode:i===0?0:0,speed:4,flash:false,marquee:false});
+  family:'Helvetica',size:12,thr:110,bold:false,pixels:new Bmp(44).toRows(),mode:4,speed:4,flash:false,marquee:false});
 let slots=[...Array(8)].map((_,i)=>defSlot(i));let cur=0;
 try{const s=JSON.parse(localStorage.getItem('badgeStudio')||'null');if(s&&s.slots)slots=s.slots.map((x,i)=>Object.assign(defSlot(i),x))}catch(e){}
 const save=()=>{try{localStorage.setItem('badgeStudio',JSON.stringify({slots}))}catch(e){}};
@@ -462,7 +462,8 @@ $('btSend').onclick=async()=>{
       else if(bleChar.writeValueWithoutResponse)await bleChar.writeValueWithoutResponse(chunk);else await bleChar.writeValue(chunk);
       if(dl)await sleep(dl);if(i%8===0)setStatus(`Sende … ${Math.round(i/n*100)} %`)}
     setStatus(`Fertig: ${p.count} Slots (${p.len} Bytes) per Bluetooth übertragen.`);
-  }catch(err){bleChar=null;setStatus('Bluetooth: '+err.message,true)}
+  }catch(err){bleChar=null;const lin=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
+    setStatus('Bluetooth: '+err.message+(lin?' – unter Linux muss in chrome://flags „Experimental Web Platform features“ aktiv sein (siehe README).':''),true)}
 };
 $('usbSend').onclick=async()=>{
   if(!navigator.hid){setStatus('WebHID fehlt – bitte Chrome oder Edge verwenden.',true);return}
@@ -476,7 +477,8 @@ $('usbSend').onclick=async()=>{
     const rid=dev.collections?.[0]?.outputReports?.[0]?.reportId??0;
     for(let i=0;i<p.buf.length;i+=64){await dev.sendReport(rid,p.buf.slice(i,i+64));await sleep(2)}
     setStatus(`Fertig: ${p.count} Slots per USB übertragen.`);
-  }catch(err){setStatus('USB: '+err.message,true)}
+  }catch(err){const lin=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
+    setStatus('USB: '+err.message+(lin?' – unter Linux fehlt meist die udev-Regel für /dev/hidraw (siehe README).':''),true)}
 };
 
 // ---------- Export/Import ----------
@@ -544,6 +546,7 @@ function drawLEDs(f,blank){
   pctx.shadowBlur=0;
 }
 loadUI();requestAnimationFrame(t=>{last=t;loop(t)});
+if(!navigator.bluetooth&&/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent))setStatus('Linux: Web Bluetooth ist aus. In chrome://flags „Experimental Web Platform features“ aktivieren und neu starten (siehe README).');
 if(!navigator.bluetooth&&!navigator.hid)setStatus('Hinweis: Dieser Browser kann weder Bluetooth noch USB – zum Senden Chrome oder Edge am Mac nutzen. Vorschau und Editor funktionieren trotzdem.');
 }
 </script>

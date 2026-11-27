@@ -28,6 +28,31 @@ Getestet wird mit dem Badge **DD4503-10** (Typ B1144, Chip WCH CH583). Gedacht i
 
 Wird das Badge in der Auswahl nicht angezeigt, unter „Übertragung“ den Haken bei „Alle Geräte in der Auswahl zeigen“ setzen.
 
+Neue Slots starten im Modus **Stehend**.
+
+### Linux (Chrome/Chromium)
+
+**USB:** Chromium darf `/dev/hidraw*` standardmäßig nicht öffnen, die Verbindung schlägt dann nach der Auswahl fehl. Abhilfe ist eine udev-Regel:
+
+```sh
+echo 'KERNEL=="hidraw*", ATTRS{idVendor}=="0416", ATTRS{idProduct}=="5020", MODE="0660", TAG+="uaccess"' \
+  | sudo tee /etc/udev/rules.d/99-led-badge.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+Danach das Badge ab- und wieder anstecken.
+
+**Bluetooth:** Web Bluetooth ist unter Linux hinter einem Flag versteckt. Unter `chrome://flags/#enable-experimental-web-platform-features` aktivieren und den Browser neu starten. BlueZ muss laufen (`systemctl status bluetooth`).
+
+**Snap-Chromium** (z. B. Ubuntu) ist zusätzlich abgeschottet:
+
+```sh
+sudo snap connect chromium:raw-usb
+sudo snap connect chromium:bluez
+```
+
+Klappt es trotzdem nicht, Google Chrome als .deb verwenden, das läuft ohne Snap-Abschottung.
+
 Web Bluetooth und WebHID brauchen einen *sicheren Kontext*. Eine lokal geöffnete Datei (`file://`) zählt dazu, `http://localhost` ebenfalls, eine Seite über HTTPS (z. B. GitHub Pages) auch.
 
 ## Protokoll
