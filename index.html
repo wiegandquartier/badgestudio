@@ -97,6 +97,7 @@ code{overflow-wrap:anywhere}
               <option value="c57">Klassisch 5×7</option>
               <option value="tall">Hoch 5×9</option>
               <option value="tall4">Hoch schmal 4×9</option>
+              <option value="sans4">Hoch schlank 4×9 (serifenlos)</option>
               <option value="kmp">Kompakt 4×6 (mit Unterlängen)</option>
               <option value="slim">Schmal 3×7 (Großbuchstaben)</option>
               <option value="mini">Mini 3×5 (zweizeilig mit Enter)</option>
@@ -373,10 +374,20 @@ const parseRaw=raw=>{const o={};for(const k in raw){let s=raw[k],top=0;const i=s
   for(let x=0;x<w;x++){let v=0;rows.forEach((r,y)=>{if(r[x]==='#')v|=1<<(y+top)});c.push(v)}o[k]=c}return o};
 const H59=parseRaw(H59_RAW);
 const H49=Object.assign({},H59,parseRaw(H49_RAW)); // fehlende Zeichen (M, V, W, m, w, Satzzeichen) aus 5×9
+// Hoch schlank 4×9: serifenlose Variante, schmale Zeichen mit 1–3 Spalten
+const S49=Object.assign({},H49,parseRaw({
+'I':"#,#,#,#,#,#,#,#,#",'J':"..#,..#,..#,..#,..#,..#,..#,#.#,.#.",'L':"#..,#..,#..,#..,#..,#..,#..,#..,###",
+'E':"###,#..,#..,#..,##.,#..,#..,#..,###",'F':"###,#..,#..,#..,##.,#..,#..,#..,#..",'T':"###,.#.,.#.,.#.,.#.,.#.,.#.,.#.,.#.",
+'1':".#,##,.#,.#,.#,.#,.#,.#,.#",'l':"#,#,#,#,#,#,#,#,#",'i':"1|#,.,#,#,#,#,#,#",'j':"1|.#,..,.#,.#,.#,.#,.#,.#,#.",
+'f':".##,#..,#..,##.,#..,#..,#..,#..,#..",'t':"1|#.,#.,##,#.,#.,#.,#.,.#",'r':"3|#.#,##.,#..,#..,#..,#..",
+'c':"3|.##,#..,#..,#..,#..,.##",'s':"3|.##,#..,.#.,..#,..#,##.",'z':"3|###,..#,.#.,.#.,#..,###",
+'k':"#..,#..,#..,#.#,#.#,##.,#.#,#.#,#.#",'v':"3|#.#,#.#,#.#,#.#,.#.,.#.",'(':".#,#.,#.,#.,#.,#.,#.,#.,.#",')':"#.,.#,.#,.#,.#,.#,.#,.#,#."
+}));
 const FONTS={
   c57:{h:7,g:F57,yo:2,sp:3},
   tall:{h:10,g:H59,yo:1,sp:3,fb:TALL},
   tall4:{h:10,g:H49,yo:1,sp:2,fb:TALL},
+  sans4:{h:10,g:S49,yo:1,sp:2,fb:TALL},
   kmp:{h:6,g:KMP,yo:3,sp:2},
   slim:{h:7,g:SLIM,yo:2,sp:2,upper:true},
   mini:{h:5,g:M35,yo:3,sp:2,upper:true}

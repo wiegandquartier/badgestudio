@@ -11,6 +11,7 @@ Getestet wird mit dem Badge **DD4503-10** (Typ B1144, Chip WCH CH583). Gedacht i
 - **Text** in eingebauten Pixelschriften:
   - **Klassisch 5×7**: der bewährte Standard (mit Umlauten, ß, €)
   - **Hoch 5×9** und **Hoch schmal 4×9**: 9 Pixel hohe Versalien mit Klein- und Großbuchstaben und Unterlängen, aus der Entfernung am besten lesbar
+  - **Hoch schlank 4×9 (serifenlos)**: wie Hoch schmal, aber ohne Serifen. I, l, i, 1, t, r usw. brauchen nur 1–3 Spalten, dadurch passt rund ein Fünftel mehr Text aufs Badge
   - **Kompakt 4×6**: mit Klein- und Großbuchstaben und echten Unterlängen, passt viel Text auf 44 Spalten
   - **Schmal 3×7**: schmale Großbuchstaben
   - **Mini 3×5**: Großbuchstaben, damit passen **zwei Zeilen** aufs Badge
@@ -131,4 +132,4 @@ Quellen: [fossasia/badgemagic-firmware](https://github.com/fossasia/badgemagic-f
 
 [MIT](LICENSE) © 2026 Wiegand Quartier
 
-Die Schriften Hoch 5×9, Hoch schmal 4×9, Kompakt, Schmal und Mini sind eigene Entwürfe für dieses Projekt. Die 5×7-Grundschrift folgt dem klassischen glcdfont, der u. a. in Adafruit GFX (BSD-Lizenz) verbreitet ist.
+Die Schriften Hoch 5×9, Hoch schmal 4×9, Hoch schlank 4×9, Kompakt, Schmal und Mini sind eigene Entwürfe für dieses Projekt. Die 5×7-Grundschrift folgt dem klassischen glcdfont, der u. a. in Adafruit GFX (BSD-Lizenz) verbreitet ist.
