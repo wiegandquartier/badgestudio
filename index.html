@@ -417,7 +417,7 @@ const SLM=parseRaw({
 });
 const FONTS={
   c57:{h:7,g:F57,yo:2,sp:3},
-  tall:{h:10,g:H59,yo:1,sp:3,fb:TALL},
+  tall:{h:10,g:H59,yo:1,sp:3,fb:TALL,vb:true},
   tall4:{h:10,g:H49,yo:1,sp:2,fb:TALL},
   sans4:{h:10,g:S49,yo:1,sp:2,fb:TALL},
   kmp:{h:6,g:KMP,yo:3,sp:2},
@@ -444,7 +444,7 @@ function glyphCols(ch,font,s){
   let c=f.g[ch]||f.g[ch.toUpperCase()]||f.g[ch.toLowerCase()]||(f.fb&&f.fb[ch])||f.g['?']||[];
   c=c.slice();
   if(s.prop)c=trim(c); if(!c.length)c=[0];
-  if(s.bold){const o=c.concat([0]);for(let i=o.length-1;i>0;i--)o[i]|=c[i-1]||0;c=o}
+  if(s.bold){const o=c.concat([0]);for(let i=o.length-1;i>0;i--)o[i]|=c[i-1]||0;c=o;if(f.vb)c=c.map(v=>v|((v<<1)&~(v>>1)))} // Querstriche nach unten verdoppeln, 1-Pixel-Innenräume bleiben offen
   return c;
 }
 function renderLine(text,font,s,yoff,h){
@@ -467,7 +467,8 @@ function textBmp(s){
     return o.w?o:new Bmp(8);
   }
   const f=FONTS[s.font]||FONTS.c57;
-  return pad(renderLine(s.text.replace(/\n/g,' '),s.font,s,f.yo+s.voff,f.h),s.align);
+  const vb=s.bold&&f.vb; // fett mit doppelten Querstrichen: eine Zeile höher, nutzt alle 11 Zeilen
+  return pad(renderLine(s.text.replace(/\n/g,' '),s.font,s,f.yo-(vb?1:0)+s.voff,f.h+(vb?1:0)),s.align);
 }
 
 // ---------- State ----------

@@ -15,7 +15,7 @@ Getestet wird mit dem Badge **DD4503-10** (Typ B1144, Chip WCH CH583). Gedacht i
   - **Kompakt 3×5**: Groß- und Kleinbuchstaben mit Unterlängen, passt viel Text auf 44 Spalten. Mit Enter **zweizeilig**. In der zweiten Zeile ist unten kein Platz mehr, dort fehlen die Unterlängen von g, j, p, q, y
   - **Schmal 3×7**: schmale Schrift mit Groß- und Kleinbuchstaben und zwei Zeilen Unterlänge
   - Die Größenangaben bezeichnen jeweils Breite × Höhe der Großbuchstaben, ohne Abstand und Unterlänge.
-  - jede Schrift wahlweise **fett** und proportional oder mit fester Breite
+  - jede Schrift wahlweise **fett** und proportional oder mit fester Breite. Hoch 5×9 fett verdoppelt auch die Querstriche und nutzt dafür alle 11 Zeilen
   - Symbole: ♥ ☺ ★ → ← ✓ ♪ ☀
 - **Animationen**: Der Modus „Animation“ zeigt die Frames à 48 Spalten nacheinander, jeden so lange, wie es die Tempostufe vorgibt (am Badge bestätigt). Für einen Anfang gibt es die Vorlage „pulsierendes Herz“ (4 Frames).
 - **Pixel-Editor** mit Stift, Radierer, Rückgängig, Verschieben, Spiegeln, Invertieren, frei wählbarer Breite, Bild-Import und **Animations-Frames** (48 px pro Frame)
