@@ -18,6 +18,7 @@ Getestet wird mit dem Badge **DD4503-10** (Typ B1144, Chip WCH CH583). Gedacht i
   - **Handy 5×7**: kräftige Schrift im Stil alter Nokia-Handys
   - **Oldschool 5×7**: klassische, dünne Bitmap-Schrift
   - Futuristisch, Handy und Oldschool stammen von domsson (CC0), die Umlaute sind ergänzt
+  - **Micro 3×5**: streng 3 Pixel breit (auch M und W), Kleinbuchstaben ohne Unterlängen, deshalb sauber **zweizeilig** mit Enter. Von Ella Jameson (nimaid), CC0
   - Die Größenangaben bezeichnen jeweils Breite × Höhe der Großbuchstaben, ohne Abstand und Unterlänge.
   - jede Schrift wahlweise **fett** und proportional oder mit fester Breite. Hoch 5×9 fett verdoppelt auch die Querstriche und nutzt dafür alle 11 Zeilen
   - Symbole: ♥ ☺ ★ → ← ✓ ♪ ☀
@@ -136,4 +137,4 @@ Quellen: [fossasia/badgemagic-firmware](https://github.com/fossasia/badgemagic-f
 
 [MIT](LICENSE) © 2026 Wiegand Quartier
 
-Die Schriften Hoch 5×9, Hoch schmal 4×9, Hoch schlank 4×9, Kompakt und Schmal sind eigene Entwürfe für dieses Projekt. „Futuristisch 5×7“, „Handy 5×7“ und „Oldschool 5×7“ stammen aus den ASCII-Bitmap-Fonts [„futuristic“](https://opengameart.org/content/ascii-bitmap-font-futuristic), [„cellphone“](https://opengameart.org/node/25335) und [„oldschool“](https://opengameart.org/content/ascii-bitmap-font-oldschool) von domsson (CC0), die Umlaute sind für dieses Projekt ergänzt. Die 5×7-Grundschrift folgt dem klassischen glcdfont, der u. a. in Adafruit GFX (BSD-Lizenz) verbreitet ist.
+Die Schriften Hoch 5×9, Hoch schmal 4×9, Hoch schlank 4×9, Kompakt und Schmal sind eigene Entwürfe für dieses Projekt. „Futuristisch 5×7“, „Handy 5×7“ und „Oldschool 5×7“ stammen aus den ASCII-Bitmap-Fonts [„futuristic“](https://opengameart.org/content/ascii-bitmap-font-futuristic), [„cellphone“](https://opengameart.org/node/25335) und [„oldschool“](https://opengameart.org/content/ascii-bitmap-font-oldschool) von domsson (CC0), die Umlaute sind für dieses Projekt ergänzt. „Micro 3×5“ ist aus der TTF [„3x5 Microfont Mono“](https://nimaid.itch.io/microfont) von Ella Jameson (nimaid, CC0) gerastert. Die 5×7-Grundschrift folgt dem klassischen glcdfont, der u. a. in Adafruit GFX (BSD-Lizenz) verbreitet ist.
