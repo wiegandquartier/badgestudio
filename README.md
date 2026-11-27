@@ -13,7 +13,7 @@ Getestet wird mit dem Badge **DD4503-10** (Typ B1144, Chip WCH CH583). Gedacht i
   - **Hoch 5×9** und **Hoch schmal 4×9**: 9 Pixel hohe Versalien mit Klein- und Großbuchstaben und Unterlängen, aus der Entfernung am besten lesbar
   - **Hoch schlank 4×9 (serifenlos)**: wie Hoch schmal, aber ohne Serifen. I, l, i, 1, t, r usw. brauchen nur 1–3 Spalten, dadurch passt rund ein Fünftel mehr Text aufs Badge
   - **Kompakt 3×5**: Groß- und Kleinbuchstaben mit Unterlängen, passt viel Text auf 44 Spalten. Mit Enter **zweizeilig**. In der zweiten Zeile ist unten kein Platz mehr, dort fehlen die Unterlängen von g, j, p, q, y
-  - **Schmal 3×7**: schmale Großbuchstaben
+  - **Schmal 3×7**: schmale Schrift mit Groß- und Kleinbuchstaben und zwei Zeilen Unterlänge
   - Die Größenangaben bezeichnen jeweils Breite × Höhe der Großbuchstaben, ohne Abstand und Unterlänge.
   - jede Schrift wahlweise **fett** und proportional oder mit fester Breite
   - Symbole: ♥ ☺ ★ → ← ✓ ♪ ☀
