@@ -10,12 +10,13 @@ Getestet wird mit dem Badge **DD4503-10** (Typ B1144, Chip WCH CH583). Gedacht i
 - **9 Anzeigemodi:** Laufschrift links/rechts, hoch/runter, stehend, Animation, Schneeflocken, Bild (Vorhang), Laser
 - **Text** in eingebauten Pixelschriften:
   - **Klassisch 5×7**: der bewährte Standard (mit Umlauten, ß, €)
-  - **Hoch 5×9**: nutzt die Displayhöhe fast voll aus, gut aus der Entfernung lesbar
+  - **Hoch 5×9** und **Hoch schmal 4×9**: 9 Pixel hohe Versalien mit Klein- und Großbuchstaben und Unterlängen, aus der Entfernung am besten lesbar
   - **Kompakt 4×6**: mit Klein- und Großbuchstaben und echten Unterlängen, passt viel Text auf 44 Spalten
   - **Schmal 3×7**: schmale Großbuchstaben
   - **Mini 3×5**: Großbuchstaben, damit passen **zwei Zeilen** aufs Badge
   - jede Schrift wahlweise **fett** und proportional oder mit fester Breite
   - Symbole: ♥ ☺ ★ → ← ✓ ♪ ☀
+- **Animationen**: Der Modus „Animation“ zeigt die Frames à 48 Spalten nacheinander, jeden so lange, wie es die Tempostufe vorgibt (am Badge bestätigt). Für einen Anfang gibt es die Vorlage „pulsierendes Herz“ (4 Frames).
 - **Pixel-Editor** mit Stift, Radierer, Rückgängig, Verschieben, Spiegeln, Invertieren, frei wählbarer Breite, Bild-Import und **Animations-Frames** (48 px pro Frame)
 - **Live-Vorschau** des Badges, wahlweise für den aktuellen Slot oder alle Slots
 - Projekte als **JSON speichern und laden**, der aktuelle Stand bleibt außerdem automatisch im Browser erhalten
@@ -122,7 +123,6 @@ Quellen: [fossasia/badgemagic-firmware](https://github.com/fossasia/badgemagic-f
 
 ## Offene Punkte
 
-- Die Frame-Breite im Animationsmodus (48 px) ist noch nicht am echten Badge bestätigt.
 - Die Vorschau der Modi Schneeflocken, Bild und Laser ist nur angenähert.
 - Die Helligkeits-Einstellung wirkt nicht bei jeder Firmware.
 - Die Positionierung bei Schneeflocken, Bild und Laser ist noch nicht vermessen. Der Ausgleich gilt nur für „Stehend“.
@@ -131,4 +131,4 @@ Quellen: [fossasia/badgemagic-firmware](https://github.com/fossasia/badgemagic-f
 
 [MIT](LICENSE) © 2026 Wiegand Quartier
 
-Die Schriften Hoch, Kompakt, Schmal und Mini sind eigene Entwürfe für dieses Projekt. Die 5×7-Grundschrift folgt dem klassischen glcdfont, der u. a. in Adafruit GFX (BSD-Lizenz) verbreitet ist.
+Die Schriften Hoch 5×9, Hoch schmal 4×9, Kompakt, Schmal und Mini sind eigene Entwürfe für dieses Projekt. Die 5×7-Grundschrift folgt dem klassischen glcdfont, der u. a. in Adafruit GFX (BSD-Lizenz) verbreitet ist.
