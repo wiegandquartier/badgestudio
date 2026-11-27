@@ -86,6 +86,13 @@ bluetoothctl --timeout 15 scan le | grep -i lsled
 
 Erscheint hier nichts, ist das Badge nicht im Bluetooth-Modus, und es hilft keine Browser-Einstellung. Taucht es nur als MAC-Adresse ohne Namen auf, hängt vermutlich noch das USB-Kabel dran.
 
+**„Connection attempt failed“ ohne USB-Kabel:**
+- Steht im Auswahldialog nur ein *unbenanntes* Gerät, ist das oft gar nicht das Badge. Der Dienst `0xFEE0` ist für Huami registriert, also können auch Mi-Band- oder Amazfit-Uhren in der Nähe auftauchen. Mit `bluetoothctl --timeout 15 scan le` nachsehen, welche MAC-Adresse „LSLED“ heißt, und genau diese wählen.
+- Veraltete Einträge aus früheren Versuchen (z. B. mit angestecktem Kabel) löschen: `bluetoothctl remove <MAC>`, danach `sudo systemctl restart bluetooth`.
+- Gegenprobe außerhalb des Browsers: `bluetoothctl connect <MAC>`. Schlägt das auch fehl, liegt es nicht an Chromium.
+- Das Badge bleibt nur eine Weile im Bluetooth-Modus. Taste kurz vor dem Senden drücken.
+- Die App versucht die Verbindung bis zu viermal. BlueZ scheitert oft beim ersten Anlauf.
+
 Das Snap-Interface `bluez` ist auf Ubuntu bereits automatisch verbunden. `snap connect chromium:bluez` ist normalerweise nicht nötig, prüfen lässt es sich mit `snap connections chromium`.
 
 Unter Ubuntu ist `chromium-browser` nur noch ein Übergangspaket für den Snap. Brave ist dort ebenfalls ein Snap und hat dieselben Einschränkungen. Klappt es trotzdem nicht, Google Chrome als .deb verwenden.

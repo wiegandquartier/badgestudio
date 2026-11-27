@@ -498,8 +498,16 @@ $('btSend').onclick=async()=>{
       const SVC=0xfee0;
       const opts=$('anyDev').checked?{acceptAllDevices:true,optionalServices:[SVC]}:{filters:[{namePrefix:'LSLED'},{namePrefix:'LED'},{services:[SVC]}],optionalServices:[SVC]};
       if(!bleDev||$('anyDev').checked)bleDev=await navigator.bluetooth.requestDevice(opts);
-      setStatus('Verbinde mit '+(bleDev.name||'Badge')+' …');
-      const srv=await bleDev.gatt.connect();const svc=await srv.getPrimaryService(SVC);bleChar=await svc.getCharacteristic(0xfee1);
+      const label=(bleDev.name||'unbenanntes Gerät')+' ('+bleDev.id.slice(0,8)+')';
+      // BlueZ (Linux) scheitert oft beim ersten Versuch: bis zu 4 Versuche mit kurzer Pause
+      let lastErr;
+      for(let a=1;a<=4&&!bleChar;a++){
+        try{setStatus(`Verbinde mit ${label} … Versuch ${a}/4`);
+          if(bleDev.gatt.connected)bleDev.gatt.disconnect();
+          const srv=await bleDev.gatt.connect();const svc=await srv.getPrimaryService(SVC);bleChar=await svc.getCharacteristic(0xfee1);
+        }catch(e){lastErr=e;bleChar=null;await sleep(600*a)}
+      }
+      if(!bleChar)throw lastErr;
     }
     const withResp=bleChar.properties.write;const dl=+$('bleDelay').value||0;
     const n=Math.ceil(p.len/16);
@@ -508,8 +516,10 @@ $('btSend').onclick=async()=>{
       else if(bleChar.writeValueWithoutResponse)await bleChar.writeValueWithoutResponse(chunk);else await bleChar.writeValue(chunk);
       if(dl)await sleep(dl);if(i%8===0)setStatus(`Sende … ${Math.round(i/n*100)} %`)}
     setStatus(test?(what==='anim'?`Animations-Testmuster gesendet (8 Frames, Tempo ${slots[cur].speed}). Bitte prüfen: laufen die Ziffern 1–8 sauber durch? Am linken Rand: durchgehende Linie (Spalte 0) oder halbe oben (Spalte 2)? Am rechten Rand: durchgehend (47) oder halbe unten (45)? Und wie viele Sekunden dauert ein Durchlauf?`:'Testmuster gesendet: 1 = Rahmen, 2 = Block links (Spalten 0–9), 3 = Block rechts (34–43). Bitte zählen, wie viele Spalten jeweils links/rechts frei sind.'):`Fertig: ${p.count} Slots (${p.len} Bytes) per Bluetooth übertragen.`);if(test)$('sendWhat').value='normal';
-  }catch(err){bleChar=null;const lin=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
-    const usbHint=/connect|GATT|abort|disconnect/i.test(err.message)?' – Steckt das Badge noch am USB-Kabel? Für Bluetooth muss es abgezogen sein.':'';
+  }catch(err){bleChar=null;const nameless=!!bleDev&&!bleDev.name;
+    try{bleDev&&bleDev.gatt.connected&&bleDev.gatt.disconnect()}catch(e){}bleDev=null; // nächster Klick öffnet die Auswahl neu
+    const lin=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
+    const usbHint=/connect|GATT|abort|disconnect/i.test(err.message)?(nameless?' – Das gewählte Gerät hatte keinen Namen. Das ist oft gar nicht das Badge (z. B. eine Smartwatch mit demselben Dienst 0xFEE0) oder das Badge hängt noch am USB. Beim nächsten Klick öffnet sich die Auswahl neu.':' – Ist das Badge noch im Bluetooth-Modus (Symbol sichtbar)? Hängt es am USB-Kabel? Sonst Taste erneut drücken und nochmal senden.'):'';
     setStatus('Bluetooth: '+err.message+usbHint+(lin&&!navigator.bluetooth?' – unter Linux muss in chrome://flags „Experimental Web Platform features“ aktiv sein (siehe README).':''),true)}
 };
 $('usbSend').onclick=async()=>{
