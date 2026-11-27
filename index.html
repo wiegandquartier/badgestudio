@@ -95,35 +95,21 @@ code{overflow-wrap:anywhere}
           <label>Schrift
             <select id="font">
               <option value="c57">Klassisch 5×7</option>
-              <option value="c57b">Klassisch 5×7 fett</option>
+              <option value="tall">Hoch 5×9</option>
+              <option value="kmp">Kompakt 4×6 (mit Unterlängen)</option>
+              <option value="slim">Schmal 3×7 (Großbuchstaben)</option>
               <option value="mini">Mini 3×5 (zweizeilig mit Enter)</option>
-              <option value="canvas">Systemschrift (11 px hoch)</option>
             </select>
           </label>
           <label>Ausrichtung (wenn ≤ 44 px)
             <select id="align"><option value="center">Zentriert</option><option value="left">Links</option><option value="none">Keine Auffüllung</option></select>
           </label>
           <label>Zeichenabstand <input type="number" id="spacing" min="0" max="4" value="1"></label>
-          <label id="voffL">Vertikal versetzen <input type="number" id="voff" min="-4" max="6" value="2"></label>
+          <label id="voffL">Vertikal versetzen <input type="number" id="voff" min="-5" max="5" value="0"></label>
           <label class="ck"><input type="checkbox" id="prop" checked> Proportional</label>
-        </div>
-        <div id="canvasOpts" class="f2">
-          <label>Schriftfamilie
-            <select id="family">
-              <option>Helvetica</option><option>Arial Black</option><option>Verdana</option><option>Georgia</option>
-              <option>Courier New</option><option>Monaco</option><option>Silom</option><option>Impact</option>
-              <option>Chalkboard</option><option>monospace</option><option>serif</option><option>sans-serif</option>
-            </select>
-          </label>
-          <label>Größe (px) <input type="number" id="fsize" min="6" max="22" value="12"></label>
-          <label>Schwelle (1–254) <input type="number" id="thr" min="1" max="254" value="110"></label>
           <label class="ck"><input type="checkbox" id="fbold"> Fett</label>
-          <label>Eigene Schrift laden (.ttf/.otf/.woff)
-            <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2">
-          </label>
         </div>
         <div class="row"><button id="toPix">Als Pixelbild weiterbearbeiten</button></div>
-        <p class="hint">Tipp: Echte Pixel-Fonts (z. B. als TTF heruntergeladen) über „Eigene Schrift laden“ einbinden, Größe auf die native Pixelgröße des Fonts stellen.</p>
       </div>
 
       <div id="pixPane" class="hidden">
@@ -175,8 +161,10 @@ code{overflow-wrap:anywhere}
           <select id="bright"><option value="0">100 %</option><option value="16">75 %</option><option value="32">50 %</option><option value="64">25 %</option></select>
         </label>
         <label>Pause pro BLE-Paket (ms) <input type="number" id="bleDelay" min="0" max="200" value="10"></label>
-        <label>Horizontale Korrektur (px, negativ = nach links) <input type="number" id="xcorr" min="-4" max="4" value="0"></label>
-        <label class="ck"><input type="checkbox" id="testPat"> Beim nächsten Senden Testmuster schicken</label>
+        <label class="ck"><input type="checkbox" id="fwComp" checked> Versatz der Firmware ausgleichen (Stehend)</label>
+        <label>Senden
+          <select id="sendWhat"><option value="normal">Meine Slots</option><option value="pos">Testmuster Position</option><option value="anim">Testmuster Animation</option></select>
+        </label>
         <label class="ck"><input type="checkbox" id="anyDev"> Alle Geräte in der Auswahl zeigen</label>
       </div>
       <p class="meter hint" id="meter"></p>
@@ -252,6 +240,55 @@ const M35n = {'.':[1,"00001"],'!':[1,"11101"],':':[1,"01010"],"'":[1,"11000"],',
 const M35={};
 const addM=(k,w,s)=>{const cols=[];for(let x=0;x<w;x++){let v=0;for(let y=0;y<5;y++)if(s[y*w+x]==='1')v|=1<<y;cols.push(v)}M35[k]=cols};
 for(const k in M35raw)addM(k,3,M35raw[k]);for(const k in M35n)addM(k,M35n[k][0],M35n[k][1]);
+// Kompakt 4×6: eigene Zeichnung (MIT). Zeilen 0–4 = Großbuchstaben/Ziffern, Zeile 5 = Unterlänge.
+const KMP_RAW = {
+'A':[".#.","#.#","###","#.#","#.#"],'B':["##.","#.#","##.","#.#","##."],'C':[".##","#..","#..","#..",".##"],
+'D':["##.","#.#","#.#","#.#","##."],'E':["###","#..","##.","#..","###"],'F':["###","#..","##.","#..","#.."],
+'G':[".##","#..","#.#","#.#",".##"],'H':["#.#","#.#","###","#.#","#.#"],'I':["###",".#.",".#.",".#.","###"],
+'J':["..#","..#","..#","#.#",".#."],'K':["#.#","#.#","##.","#.#","#.#"],'L':["#..","#..","#..","#..","###"],
+'M':["#...#","##.##","#.#.#","#...#","#...#"],'N':["#..#","##.#","#.##","#..#","#..#"],'O':[".#.","#.#","#.#","#.#",".#."],
+'P':["##.","#.#","##.","#..","#.."],'Q':[".#.","#.#","#.#","##.",".##"],'R':["##.","#.#","##.","#.#","#.#"],
+'S':[".##","#..",".#.","..#","##."],'T':["###",".#.",".#.",".#.",".#."],'U':["#.#","#.#","#.#","#.#","###"],
+'V':["#.#","#.#","#.#","#.#",".#."],'W':["#...#","#...#","#.#.#","##.##","#...#"],'X':["#.#","#.#",".#.","#.#","#.#"],
+'Y':["#.#","#.#",".#.",".#.",".#."],'Z':["###","..#",".#.","#..","###"],
+'a':["...",".##","#.#","#.#",".##"],'b':["#..","##.","#.#","#.#","##."],'c':["...",".##","#..","#..",".##"],
+'d':["..#",".##","#.#","#.#",".##"],'e':["...",".##","#.#","##.",".##"],'f':[".##","#..","##.","#..","#.."],
+'g':["...",".##","#.#",".##","..#","##."],'h':["#..","##.","#.#","#.#","#.#"],'i':["#",".","#","#","#"],
+'j':[".#","..",".#",".#",".#","#."],'k':["#..","#..","#.#","##.","#.#"],'l':["#.","#.","#.","#.",".#"],
+'m':[".....","##.#.","#.#.#","#.#.#","#.#.#"],'n':["...","##.","#.#","#.#","#.#"],'o':["...",".#.","#.#","#.#",".#."],
+'p':["...","##.","#.#","#.#","##.","#.."],'q':["...",".##","#.#","#.#",".##","..#"],'r':["...","#.#","##.","#..","#.."],
+'s':["...",".##","#..","..#","##."],'t':[".#.","###",".#.",".#.",".##"],'u':["...","#.#","#.#","#.#",".##"],
+'v':["...","#.#","#.#","#.#",".#."],'w':[".....","#...#","#.#.#","#.#.#",".#.#."],'x':["...","...","#.#",".#.","#.#"],
+'y':["...","#.#","#.#",".##","..#","##."],'z':["...","###","..#","#..","###"],
+'ä':["#.#","...",".##","#.#",".##"],'ö':["#.#","...",".#.","#.#",".#."],'ü':["#.#","...","#.#","#.#",".##"],
+'Ä':["#.#",".#.","#.#","###","#.#"],'Ö':["#.#",".#.","#.#","#.#",".#."],'Ü':["#.#","...","#.#","#.#","###"],
+'ß':["##.","#.#","##.","#.#","##.","#.."],'€':[".##","##.","#..","##.",".##"],
+'0':["###","#.#","#.#","#.#","###"],'1':[".#.","##.",".#.",".#.","###"],'2':["##.","..#",".#.","#..","###"],
+'3':["##.","..#",".#.","..#","##."],'4':["#.#","#.#","###","..#","..#"],'5':["###","#..","##.","..#","##."],
+'6':[".##","#..","###","#.#","###"],'7':["###","..#",".#.",".#.",".#."],'8':["###","#.#","###","#.#","###"],
+'9':["###","#.#","###","..#","##."],
+'.':[".",".",".",".","#"],',':["..","..","..","..",".#","#."],'!':["#","#","#",".","#"],'?':["##.","..#",".#.","...",".#."],
+':':[".","#",".","#","."],';':["..",".#","..",".#","#."],'-':["...","...","###","...","..."],'+':["...",".#.","###",".#.","..."],
+'=':["...","###","...","###","..."],'/':["..#","..#",".#.","#..","#.."],'(':[".#","#.","#.","#.",".#"],')':["#.",".#",".#",".#","#."],
+"'":["#","#",".",".","."],'"':["#.#","#.#","...","...","..."],'#':["#.#","###","#.#","###","#.#"],'*':["...","#.#",".#.","#.#","..."],
+'%':["#.#","..#",".#.","#..","#.#"],'&':[".#.","#.#",".#.","#.#",".##"],'_':["...","...","...","...","...","###"],
+'<':["..",".#","#.",".#",".."],'>':["..","#.",".#","#.",".."],'[':["##","#.","#.","#.","##"],']':["##",".#",".#",".#","##"],
+'°':[".#.","#.#",".#.","...","..."],'♥':[".#.#.","#####","#####",".###.","..#.."],'@':[".#.","#.#","###","#..",".##"],
+'$':[".##","##.",".#.",".##","##."],'^':[".#.","#.#","...","...","..."],'~':["...","##.",".##","...","..."]
+};
+const rowsToCols=rows=>{const w=Math.max(...rows.map(r=>r.length));const c=[];for(let x=0;x<w;x++){let v=0;rows.forEach((r,y)=>{if(r[x]==='#')v|=1<<y});c.push(v)}return c};
+const KMP={};for(const k in KMP_RAW)KMP[k]=rowsToCols(KMP_RAW[k]);
+// Hoch 5×9 und Schmal 3×7: vertikal gestreckte Varianten von 5×7 bzw. 3×5
+const stretch=(tbl,map)=>{const o={};for(const k in tbl)o[k]=tbl[k].map(v=>map.reduce((a,src,y)=>a|((v>>src&1)<<y),0));return o};
+const TALL=stretch(F57,[0,1,2,3,3,4,5,5,6]);
+const SLIM=stretch(M35,[0,1,1,2,3,3,4]);
+const FONTS={
+  c57:{h:7,g:F57,yo:2,sp:3},
+  tall:{h:9,g:TALL,yo:1,sp:3},
+  kmp:{h:6,g:KMP,yo:3,sp:2},
+  slim:{h:7,g:SLIM,yo:2,sp:2,upper:true},
+  mini:{h:5,g:M35,yo:3,sp:2,upper:true}
+};
 
 // ---------- Bitmap ----------
 const H=11;
@@ -268,13 +305,12 @@ const concat=list=>{const w=list.reduce((a,b)=>a+b.w,0);const o=new Bmp(w);let o
 const trim=cols=>{let a=0,b=cols.length;while(a<b&&!cols[a])a++;while(b>a&&!cols[b-1])b--;return cols.slice(a,b)};
 
 function glyphCols(ch,font,s){
-  const tbl=font==='mini'?M35:F57;
-  let c=tbl[ch]; if(!c&&font==='mini')c=tbl[ch.toUpperCase()];
-  if(!c)c=tbl['?']||[];
+  const f=FONTS[font]||FONTS.c57;
+  if(ch===' ')return new Array(f.sp).fill(0);
+  let c=f.g[ch]||f.g[ch.toUpperCase()]||f.g[ch.toLowerCase()]||f.g['?']||[];
   c=c.slice();
-  if(ch===' ')return font==='mini'?[0,0]:[0,0,0];
   if(s.prop)c=trim(c); if(!c.length)c=[0];
-  if(font==='c57b'){const o=c.concat([0]);for(let i=o.length-1;i>0;i--)o[i]|=c[i-1]||0;c=o}
+  if(s.bold){const o=c.concat([0]);for(let i=o.length-1;i>0;i--)o[i]|=c[i-1]||0;c=o}
   return c;
 }
 function renderLine(text,font,s,yoff,h){
@@ -282,44 +318,32 @@ function renderLine(text,font,s,yoff,h){
   chars.forEach((ch,i)=>{parts.push(colsToBmp(glyphCols(ch,font,s),yoff,h));if(i<chars.length-1&&s.spacing>0)parts.push(new Bmp(s.spacing))});
   return concat(parts);
 }
-function renderCanvasText(s){
-  const fam=s.family||'sans-serif';
-  const font=`${s.bold?'bold ':''}${s.size}px "${fam}"`;
-  const c=document.createElement('canvas');const ctx=c.getContext('2d');ctx.font=font;
-  const w=Math.ceil(ctx.measureText(s.text||' ').width)+4;c.width=Math.max(1,w);c.height=H;
-  ctx.font=font;ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.letterSpacing=(s.spacing-1)+'px';
-  ctx.fillText(s.text.replace(/\n/g,' '),1,H/2+0.5+(s.voff-2));
-  const img=ctx.getImageData(0,0,c.width,H).data;const b=new Bmp(c.width);
-  for(let y=0;y<H;y++)for(let x=0;x<c.width;x++)if(img[(y*c.width+x)*4+3]>=s.thr)b.set(x,y,1);
-  let a=0,e=b.w;const colOn=x=>{for(let y=0;y<H;y++)if(b.get(x,y))return 1;return 0};
-  while(a<e&&!colOn(a))a++;while(e>a&&!colOn(e-1))e--;
-  const o=new Bmp(e-a);for(let y=0;y<H;y++)for(let x=a;x<e;x++)o.set(x-a,y,b.get(x,y));return o;
-}
 function pad(b,align){
   if(align==='none'||b.w>=44)return b.w?b:new Bmp(8);
   const o=new Bmp(44);const ox=align==='center'?Math.floor((44-b.w)/2):0;
   for(let y=0;y<H;y++)for(let x=0;x<b.w;x++)o.set(x+ox,y,b.get(x,y));return o;
 }
 function textBmp(s){
-  if(s.font==='canvas')return pad(renderCanvasText(s),s.align);
   if(s.font==='mini'){
     const lines=s.text.split('\n').slice(0,2);
-    if(lines.length===1)return pad(renderLine(lines[0],'mini',s,3+(s.voff-2),5),s.align);
+    if(lines.length===1)return pad(renderLine(lines[0],'mini',s,3+s.voff,5),s.align);
     const l1=renderLine(lines[0],'mini',s,0,5),l2=renderLine(lines[1],'mini',s,6,5);
     const w=Math.max(l1.w,l2.w,s.align==='none'?0:44);const o=new Bmp(w);
     for(const [l] of [[l1],[l2]]){const ox=s.align==='center'?Math.floor((w-l.w)/2):0;for(let y=0;y<H;y++)for(let x=0;x<l.w;x++)if(l.get(x,y))o.set(x+ox,y,1)}
     return o.w?o:new Bmp(8);
   }
-  return pad(renderLine(s.text.replace(/\n/g,' '),s.font,s,s.voff,7),s.align);
+  const f=FONTS[s.font]||FONTS.c57;
+  return pad(renderLine(s.text.replace(/\n/g,' '),s.font,s,f.yo+s.voff,f.h),s.align);
 }
 
 // ---------- State ----------
-const defSlot=i=>({enabled:i===0,type:'text',text:i===0?'Hallo ♥':'',font:'c57',align:'center',spacing:1,voff:2,prop:true,
-  family:'Helvetica',size:12,thr:110,bold:false,pixels:new Bmp(44).toRows(),mode:4,speed:4,flash:false,marquee:false});
+// ältere Projekte: Systemschrift/5×7 fett umstellen, Vertikalversatz neu als relative Verschiebung
+const migrate=x=>{if(x.font==='c57b'){x.font='c57';x.bold=true}if(!FONTS[x.font])x.font='c57';if(x.v!==2){x.voff=0;x.v=2}return x};
+const defSlot=i=>({enabled:i===0,type:'text',text:i===0?'Hallo ♥':'',font:'c57',align:'center',spacing:1,voff:0,prop:true,v:2,
+  bold:false,pixels:new Bmp(44).toRows(),mode:4,speed:4,flash:false,marquee:false});
 let slots=[...Array(8)].map((_,i)=>defSlot(i));let cur=0;
-try{const s=JSON.parse(localStorage.getItem('badgeStudio')||'null');if(s&&s.slots)slots=s.slots.map((x,i)=>Object.assign(defSlot(i),x))}catch(e){}
-const save=()=>{try{localStorage.setItem('badgeStudio',JSON.stringify({slots}));localStorage.setItem('badgeStudioXcorr2',$('xcorr').value)}catch(e){}};
-try{const xc=localStorage.getItem('badgeStudioXcorr2');if(xc!==null)document.getElementById('xcorr').value=xc}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('badgeStudio')||'null');if(s&&s.slots)slots=s.slots.map((x,i)=>migrate(Object.assign(defSlot(i),x)))}catch(e){}
+const save=()=>{try{localStorage.setItem('badgeStudio',JSON.stringify({slots}))}catch(e){}};
 const slotBmp=s=>s.type==='text'?textBmp(s):Bmp.fromRows(s.pixels);
 const $=id=>document.getElementById(id);
 const modeNames=['← Lauf','→ Lauf','↑ Hoch','↓ Runter','Stehend','Animation','Schnee','Bild','Laser'];
@@ -335,12 +359,11 @@ $('iconBar').innerHTML=Object.keys(ICONS).map(k=>`<button data-ic="${k}" title="
 $('iconBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=$('txt');const p=t.selectionStart??t.value.length;
   t.value=t.value.slice(0,p)+b.dataset.ic+t.value.slice(t.selectionEnd??p);t.focus();t.selectionStart=t.selectionEnd=p+b.dataset.ic.length;fromUI();});
 
-const fields=['txt','font','align','spacing','voff','prop','family','fsize','thr','fbold','mode','speed','flash','marquee','sEnabled'];
+const fields=['txt','font','align','spacing','voff','prop','fbold','mode','speed','flash','marquee','sEnabled'];
 function loadUI(){
   const s=slots[cur];
   $('txt').value=s.text;$('font').value=s.font;$('align').value=s.align;$('spacing').value=s.spacing;$('voff').value=s.voff;$('prop').checked=s.prop;
-  if(![...$('family').options].some(o=>o.value===s.family)){const o=document.createElement('option');o.textContent=s.family;$('family').append(o)}
-  $('family').value=s.family;$('fsize').value=s.size;$('thr').value=s.thr;$('fbold').checked=s.bold;
+  $('fbold').checked=s.bold;
   $('mode').value=s.mode;$('speed').value=s.speed;$('spdV').textContent=s.speed;$('flash').checked=s.flash;$('marquee').checked=s.marquee;$('sEnabled').checked=s.enabled;
   edBmp=Bmp.fromRows(s.pixels);undo=[];
   refresh();
@@ -348,18 +371,17 @@ function loadUI(){
 function fromUI(){
   const s=slots[cur];
   Object.assign(s,{text:$('txt').value,font:$('font').value,align:$('align').value,spacing:+$('spacing').value||0,voff:+$('voff').value||0,prop:$('prop').checked,
-    family:$('family').value,size:+$('fsize').value||12,thr:+$('thr').value||110,bold:$('fbold').checked,mode:+$('mode').value,speed:+$('speed').value,
+    bold:$('fbold').checked,mode:+$('mode').value,speed:+$('speed').value,
     flash:$('flash').checked,marquee:$('marquee').checked,enabled:$('sEnabled').checked});
   if(s.type==='text'&&s.text&&!s.enabled&&document.activeElement===$('txt')){s.enabled=true;$('sEnabled').checked=true}
   $('spdV').textContent=s.speed;refresh();
 }
 fields.forEach(f=>{$(f).addEventListener('input',fromUI);$(f).addEventListener('change',fromUI)});
-$('xcorr').addEventListener('change',()=>{save();updateMeter()});
+
 function refresh(){
   const s=slots[cur];
   $('tText').classList.toggle('on',s.type==='text');$('tPix').classList.toggle('on',s.type==='pixel');
   $('textPane').classList.toggle('hidden',s.type!=='text');$('pixPane').classList.toggle('hidden',s.type!=='pixel');
-  $('canvasOpts').classList.toggle('hidden',s.font!=='canvas');
   $('frameTools').classList.toggle('hidden',s.mode!==5);
   $('pw').value=edBmp.w;
   renderSlots();drawEd();updateMeter();save();player=null;
@@ -367,13 +389,6 @@ function refresh(){
 $('tText').onclick=()=>{slots[cur].type='text';refresh()};
 $('tPix').onclick=()=>{slots[cur].type='pixel';refresh()};
 $('toPix').onclick=()=>{const b=textBmp(slots[cur]);edBmp=b;slots[cur].pixels=b.toRows();slots[cur].type='pixel';undo=[];refresh()};
-
-// custom font file
-let fontN=0;
-$('fontFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
-  try{const name='Eigene '+(++fontN)+' – '+f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);
-    const o=document.createElement('option');o.textContent=name;$('family').append(o);$('family').value=name;$('font').value='canvas';fromUI();setStatus('Schrift geladen: '+name+' (gilt nur bis zum Neuladen der Seite)')}
-  catch(err){setStatus('Schrift konnte nicht geladen werden: '+err.message,true)}});
 
 // ---------- Pixel editor ----------
 let edBmp=new Bmp(44),undo=[],tool=1,painting=false,paintVal=1;
@@ -437,15 +452,31 @@ function testSlots(){
     mk((x,y)=>x>=34)                                            // Block rechts: Spalten 34–43
   ];
 }
+function animTestSlots(){
+  const n=8,b=new Bmp(48*n);
+  for(let f=0;f<n;f++){const o=f*48;
+    for(let y=0;y<H;y++){b.set(o,y,1);b.set(o+47,y,1)}           // Spalte 0 und 47: durchgehend
+    for(let y=0;y<5;y++)b.set(o+2,y,1);                           // Spalte 2: obere Hälfte
+    for(let y=6;y<H;y++)b.set(o+45,y,1);                          // Spalte 45: untere Hälfte
+    const d=F57[String(f+1)];d.forEach((v,x)=>{for(let y=0;y<7;y++)if(v>>y&1)b.set(o+21+x,y+2,1)}); // Ziffer
+  }
+  return[Object.assign(defSlot(0),{enabled:true,type:'pixel',pixels:b.toRows(),mode:5,speed:slots[cur].speed})];
+}
 function buildPayload(list){
   const act=(list||slots.filter(s=>s.enabled)).slice(0,8);
   const hdr=new Uint8Array(64);[...'wang'].forEach((c,i)=>hdr[i]=c.charCodeAt(0));
   hdr[5]=+$('bright').value;
   const datas=[];
-  const xc=Math.max(-4,Math.min(4,parseInt($('xcorr').value,10)||0));
-  // Korrektur gegen den Spaltenversatz des Badges; Laufschrift links/rechts bleibt unverändert
-  const shift=(b,m)=>{if(!xc||m===0||m===1)return b;const o=new Bmp(b.w);for(let y=0;y<H;y++)for(let x=0;x<b.w;x++)o.set(x,y,b.get(x-xc,y));return o};
-  act.forEach((s,i)=>{const e=encodeBmp(shift(slotBmp(s),s.mode));datas.push(e.bytes);
+  // Ausgleich: Im Modus „Stehend“ schiebt die Firmware eine 44er-Grafik um min(2, freie Spalten rechts) nach rechts.
+  const comp=(b,m)=>{
+    if(!$('fwComp').checked||m!==4||b.w!==44)return b;
+    const on=x=>{for(let y=0;y<H;y++)if(b.get(x,y))return 1;return 0};
+    let L=0;while(L<44&&!on(L))L++;if(L===44)return b;let T=0;while(!on(43-T))T++;
+    let best=0,err=Math.min(2,T);
+    for(let k=-T;k<=L;k++){const e=Math.abs(-k+Math.min(2,T+k));if(e<err||(e===err&&Math.abs(k)<Math.abs(best))){err=e;best=k}}
+    if(!best)return b;const o=new Bmp(44);for(let y=0;y<H;y++)for(let x=0;x<44;x++)o.set(x,y,b.get(x+best,y));return o;
+  };
+  act.forEach((s,i)=>{const e=encodeBmp(comp(slotBmp(s),s.mode));datas.push(e.bytes);
     if(s.flash)hdr[6]|=1<<i;if(s.marquee)hdr[7]|=1<<i;
     hdr[8+i]=((s.speed-1)&7)<<4|(s.mode&15);hdr[16+2*i]=e.n>>8&255;hdr[17+2*i]=e.n&255});
   const d=new Date();hdr.set([d.getFullYear()&255,d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()],38);
@@ -461,7 +492,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let bleChar=null,bleDev=null;
 $('btSend').onclick=async()=>{
   if(!navigator.bluetooth){setStatus('Web Bluetooth fehlt – bitte Chrome oder Edge am Mac/PC verwenden.',true);return}
-  const test=$('testPat').checked;const p=buildPayload(test?testSlots():null);if(!p.count){setStatus('Kein Slot aktiv.',true);return}
+  const what=$('sendWhat').value,test=what!=='normal';const p=buildPayload(what==='pos'?testSlots():what==='anim'?animTestSlots():null);if(!p.count){setStatus('Kein Slot aktiv.',true);return}
   try{
     if(!bleChar||!bleDev.gatt.connected){
       const SVC=0xfee0;
@@ -476,14 +507,14 @@ $('btSend').onclick=async()=>{
       if(withResp&&bleChar.writeValueWithResponse)await bleChar.writeValueWithResponse(chunk);
       else if(bleChar.writeValueWithoutResponse)await bleChar.writeValueWithoutResponse(chunk);else await bleChar.writeValue(chunk);
       if(dl)await sleep(dl);if(i%8===0)setStatus(`Sende … ${Math.round(i/n*100)} %`)}
-    setStatus(test?'Testmuster gesendet: 1 = Rahmen, 2 = Block links (Spalten 0–9), 3 = Block rechts (34–43). Bitte zählen, wie viele Spalten jeweils links/rechts frei sind.':`Fertig: ${p.count} Slots (${p.len} Bytes) per Bluetooth übertragen.`);if(test)$('testPat').checked=false;
+    setStatus(test?(what==='anim'?`Animations-Testmuster gesendet (8 Frames, Tempo ${slots[cur].speed}). Bitte prüfen: laufen die Ziffern 1–8 sauber durch? Am linken Rand: durchgehende Linie (Spalte 0) oder halbe oben (Spalte 2)? Am rechten Rand: durchgehend (47) oder halbe unten (45)? Und wie viele Sekunden dauert ein Durchlauf?`:'Testmuster gesendet: 1 = Rahmen, 2 = Block links (Spalten 0–9), 3 = Block rechts (34–43). Bitte zählen, wie viele Spalten jeweils links/rechts frei sind.'):`Fertig: ${p.count} Slots (${p.len} Bytes) per Bluetooth übertragen.`);if(test)$('sendWhat').value='normal';
   }catch(err){bleChar=null;const lin=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
     const usbHint=/connect|GATT|abort|disconnect/i.test(err.message)?' – Steckt das Badge noch am USB-Kabel? Für Bluetooth muss es abgezogen sein.':'';
     setStatus('Bluetooth: '+err.message+usbHint+(lin&&!navigator.bluetooth?' – unter Linux muss in chrome://flags „Experimental Web Platform features“ aktiv sein (siehe README).':''),true)}
 };
 $('usbSend').onclick=async()=>{
   if(!navigator.hid){setStatus('WebHID fehlt – bitte Chrome oder Edge verwenden.',true);return}
-  const test=$('testPat').checked;const p=buildPayload(test?testSlots():null);if(!p.count){setStatus('Kein Slot aktiv.',true);return}
+  const what=$('sendWhat').value,test=what!=='normal';const p=buildPayload(what==='pos'?testSlots():what==='anim'?animTestSlots():null);if(!p.count){setStatus('Kein Slot aktiv.',true);return}
   try{
     const filters=$('anyDev').checked?[]:[{vendorId:0x0416,productId:0x5020}];
     let [dev]=(await navigator.hid.getDevices()).filter(d=>d.vendorId===0x0416);
@@ -492,7 +523,7 @@ $('usbSend').onclick=async()=>{
     if(!dev.opened)await dev.open();
     const rid=dev.collections?.[0]?.outputReports?.[0]?.reportId??0;
     for(let i=0;i<p.buf.length;i+=64){await dev.sendReport(rid,p.buf.slice(i,i+64));await sleep(2)}
-    setStatus(test?'Testmuster gesendet: 1 = Rahmen, 2 = Block links (Spalten 0–9), 3 = Block rechts (34–43). Bitte zählen, wie viele Spalten jeweils links/rechts frei sind.':`Fertig: ${p.count} Slots per USB übertragen.`);if(test)$('testPat').checked=false;
+    setStatus(test?(what==='anim'?`Animations-Testmuster gesendet (8 Frames, Tempo ${slots[cur].speed}). Bitte prüfen: laufen die Ziffern 1–8 sauber durch? Am linken Rand: durchgehende Linie (Spalte 0) oder halbe oben (Spalte 2)? Am rechten Rand: durchgehend (47) oder halbe unten (45)? Und wie viele Sekunden dauert ein Durchlauf?`:'Testmuster gesendet: 1 = Rahmen, 2 = Block links (Spalten 0–9), 3 = Block rechts (34–43). Bitte zählen, wie viele Spalten jeweils links/rechts frei sind.'):`Fertig: ${p.count} Slots per USB übertragen.`);if(test)$('sendWhat').value='normal';
   }catch(err){const lin=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
     setStatus('USB: '+err.message+(lin?' – unter Linux: udev-Regel 69-led-badge.rules anlegen und Chromium danach vollständig beenden und neu starten (siehe README).':''),true)}
 };
@@ -500,7 +531,7 @@ $('usbSend').onclick=async()=>{
 // ---------- Export/Import ----------
 $('exp').onclick=()=>{const blob=new Blob([JSON.stringify({app:'badge-studio',v:1,slots},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='badge-projekt.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-$('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());slots=j.slots.slice(0,8).map((x,i)=>Object.assign(defSlot(i),x));while(slots.length<8)slots.push(defSlot(slots.length));cur=0;loadUI();setStatus('Projekt geladen.')}catch(err){setStatus('Datei ungültig: '+err.message,true)}e.target.value=''});
+$('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());slots=j.slots.slice(0,8).map((x,i)=>migrate(Object.assign(defSlot(i),x)));while(slots.length<8)slots.push(defSlot(slots.length));cur=0;loadUI();setStatus('Projekt geladen.')}catch(err){setStatus('Datei ungültig: '+err.message,true)}e.target.value=''});
 
 // ---------- Preview / simulation ----------
 const pv=$('prev'),pctx=pv.getContext('2d');

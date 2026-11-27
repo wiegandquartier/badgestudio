@@ -9,9 +9,12 @@ Getestet wird mit dem Badge **DD4503-10** (Typ B1144, Chip WCH CH583). Gedacht i
 - **8 Slots**, jeder mit eigenem Modus, Tempo (1–8), Blinken und Laufrahmen
 - **9 Anzeigemodi:** Laufschrift links/rechts, hoch/runter, stehend, Animation, Schneeflocken, Bild (Vorhang), Laser
 - **Text** in eingebauten Pixelschriften:
-  - Klassisch 5×7 und 5×7 fett (mit Umlauten, ß, €)
-  - Mini 3×5, damit passen **zwei Zeilen** aufs Badge
-  - jede installierte Systemschrift oder eine **eigene Schriftdatei** (.ttf/.otf/.woff), auf 11 px Höhe umgerechnet
+  - **Klassisch 5×7**: der bewährte Standard (mit Umlauten, ß, €)
+  - **Hoch 5×9**: nutzt die Displayhöhe fast voll aus, gut aus der Entfernung lesbar
+  - **Kompakt 4×6**: mit Klein- und Großbuchstaben und echten Unterlängen, passt viel Text auf 44 Spalten
+  - **Schmal 3×7**: schmale Großbuchstaben
+  - **Mini 3×5**: Großbuchstaben, damit passen **zwei Zeilen** aufs Badge
+  - jede Schrift wahlweise **fett** und proportional oder mit fester Breite
   - Symbole: ♥ ☺ ★ → ← ✓ ♪ ☀
 - **Pixel-Editor** mit Stift, Radierer, Rückgängig, Verschieben, Spiegeln, Invertieren, frei wählbarer Breite, Bild-Import und **Animations-Frames** (48 px pro Frame)
 - **Live-Vorschau** des Badges, wahlweise für den aktuellen Slot oder alle Slots
@@ -30,7 +33,11 @@ Wird das Badge in der Auswahl nicht angezeigt, unter „Übertragung“ den Hake
 
 Neue Slots starten im Modus **Stehend**.
 
-**Position auf dem Badge:** Die Firmware platziert stehende Grafiken offenbar nicht exakt so wie gesendet (am DD4503-10 beobachtet: „Andrea“ zwei Spalten weiter rechts als in der Vorschau). Zum Vermessen gibt es unter „Übertragung“ die Option „Beim nächsten Senden Testmuster schicken“. Sie sendet drei Slots: einen Rahmen über alle 44 Spalten, einen Block in den Spalten 0–9 und einen Block in den Spalten 34–43. Die „Horizontale Korrektur“ verschiebt Grafiken beim Senden (Standard 0) und wird angepasst, sobald das Verhalten vermessen ist.
+**Position auf dem Badge:** Im Modus „Stehend“ verschiebt die Firmware eine Grafik nach rechts, wenn rechts leere Spalten sind, und zwar um so viele Spalten, wie rechts frei sind, höchstens 2. Füllt die Grafik alle 44 Spalten, bleibt sie, wo sie ist. Die App gleicht das beim Senden aus (Option „Versatz der Firmware ausgleichen“, standardmäßig an), damit das Badge zeigt, was die Vorschau zeigt. Nur wenn die Grafik links fast bis zum Rand reicht, kann 1 Spalte Abweichung bleiben.
+
+**Testmuster:** Unter „Übertragung → Senden“ lassen sich statt der eigenen Slots zwei Testmuster schicken:
+- *Position*: Rahmen über alle 44 Spalten, Block in den Spalten 0–9, Block in den Spalten 34–43 (Modus Stehend).
+- *Animation*: 8 Frames à 48 Spalten mit den Ziffern 1–8. Durchgehende Linien in Spalte 0 und 47, halbe Linien in Spalte 2 (oben) und 45 (unten). So sieht man, welche Spalten eines Frames sichtbar sind und wie schnell das gewählte Tempo ist.
 
 ### Linux (Chrome/Chromium)
 
@@ -111,8 +118,10 @@ Quellen: [fossasia/badgemagic-firmware](https://github.com/fossasia/badgemagic-f
 - Die Frame-Breite im Animationsmodus (48 px) ist noch nicht am echten Badge bestätigt.
 - Die Vorschau der Modi Schneeflocken, Bild und Laser ist nur angenähert.
 - Die Helligkeits-Einstellung wirkt nicht bei jeder Firmware.
-- Wie die Firmware stehende Grafiken horizontal platziert, ist noch nicht vermessen (siehe Testmuster).
+- Die Positionierung bei Schneeflocken, Bild und Laser ist noch nicht vermessen. Der Ausgleich gilt nur für „Stehend“.
 
 ## Lizenz
 
 [MIT](LICENSE) © 2026 Wiegand Quartier
+
+Die Schriften Hoch, Kompakt, Schmal und Mini sind eigene Entwürfe für dieses Projekt. Die 5×7-Grundschrift folgt dem klassischen glcdfont, der u. a. in Adafruit GFX (BSD-Lizenz) verbreitet ist.
