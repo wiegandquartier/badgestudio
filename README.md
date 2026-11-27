@@ -12,9 +12,10 @@ Getestet wird mit dem Badge **DD4503-10** (Typ B1144, Chip WCH CH583). Gedacht i
   - **Klassisch 5×7**: der bewährte Standard (mit Umlauten, ß, €)
   - **Hoch 5×9** und **Hoch schmal 4×9**: 9 Pixel hohe Versalien mit Klein- und Großbuchstaben und Unterlängen, aus der Entfernung am besten lesbar
   - **Hoch schlank 4×9 (serifenlos)**: wie Hoch schmal, aber ohne Serifen. I, l, i, 1, t, r usw. brauchen nur 1–3 Spalten, dadurch passt rund ein Fünftel mehr Text aufs Badge
-  - **Kompakt 4×6**: mit Klein- und Großbuchstaben und echten Unterlängen, passt viel Text auf 44 Spalten
+  - **Kompakt 3×5**: mit Klein- und Großbuchstaben und echten Unterlängen, passt viel Text auf 44 Spalten
   - **Schmal 3×7**: schmale Großbuchstaben
-  - **Mini 3×5**: Großbuchstaben, damit passen **zwei Zeilen** aufs Badge
+  - **Mini 3×5**: nur Großbuchstaben, dafür passen **zwei Zeilen** aufs Badge
+  - Die Größenangaben bezeichnen jeweils Breite × Höhe der Großbuchstaben, ohne Abstand und Unterlänge.
   - jede Schrift wahlweise **fett** und proportional oder mit fester Breite
   - Symbole: ♥ ☺ ★ → ← ✓ ♪ ☀
 - **Animationen**: Der Modus „Animation“ zeigt die Frames à 48 Spalten nacheinander, jeden so lange, wie es die Tempostufe vorgibt (am Badge bestätigt). Für einen Anfang gibt es die Vorlage „pulsierendes Herz“ (4 Frames).

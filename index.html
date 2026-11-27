@@ -98,9 +98,9 @@ code{overflow-wrap:anywhere}
               <option value="tall">Hoch 5×9</option>
               <option value="tall4">Hoch schmal 4×9</option>
               <option value="sans4">Hoch schlank 4×9 (serifenlos)</option>
-              <option value="kmp">Kompakt 4×6 (mit Unterlängen)</option>
+              <option value="kmp">Kompakt 3×5 (mit Kleinbuchstaben)</option>
               <option value="slim">Schmal 3×7 (Großbuchstaben)</option>
-              <option value="mini">Mini 3×5 (zweizeilig mit Enter)</option>
+              <option value="mini">Mini 3×5 (Großbuchstaben, zweizeilig mit Enter)</option>
             </select>
           </label>
           <label>Ausrichtung (wenn ≤ 44 px)
@@ -242,7 +242,7 @@ const M35n = {'.':[1,"00001"],'!':[1,"11101"],':':[1,"01010"],"'":[1,"11000"],',
 const M35={};
 const addM=(k,w,s)=>{const cols=[];for(let x=0;x<w;x++){let v=0;for(let y=0;y<5;y++)if(s[y*w+x]==='1')v|=1<<y;cols.push(v)}M35[k]=cols};
 for(const k in M35raw)addM(k,3,M35raw[k]);for(const k in M35n)addM(k,M35n[k][0],M35n[k][1]);
-// Kompakt 4×6: eigene Zeichnung (MIT). Zeilen 0–4 = Großbuchstaben/Ziffern, Zeile 5 = Unterlänge.
+// Kompakt 3×5 (Zelle 4×6 inkl. Abstand und Unterlänge): eigene Zeichnung (MIT). Zeilen 0–4 = Großbuchstaben/Ziffern, Zeile 5 = Unterlänge.
 const KMP_RAW = {
 'A':[".#.","#.#","###","#.#","#.#"],'B':["##.","#.#","##.","#.#","##."],'C':[".##","#..","#..","#..",".##"],
 'D':["##.","#.#","#.#","#.#","##."],'E':["###","#..","##.","#..","###"],'F':["###","#..","##.","#..","#.."],
